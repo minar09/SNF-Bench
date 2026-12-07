@@ -1,0 +1,167 @@
+{
+ "status": "complete",
+ "track": "i2v",
+ "model": "causvid_i2v",
+ "scene": "vb2683365",
+ "suite": "i2v",
+ "role": "journal matched-horizon development scores",
+ "role_note": "within-rollout trajectory of one 240 s render; never pool with historical whole-file records",
+ "window_policy": "window ending at H, 60 s",
+ "window_rule": "961 frames [16(H-60), 16H], clamped to end at the last rendered frame",
+ "prompt": "A harbour lighthouse at the end of a stone pier in a storm. Recorded by a fixed tripod camera, unmoving. The lighthouse tower, its hut and the pier wall hold their positions. Waves burst against the pier and throw up white spray. Pale overcast light.",
+ "prompt_sha256": "0c50c3397f4fa49b30fbbb9495a06c978a63753898efe92fa10af7ac3e8d796f",
+ "dims": [
+  "i2v_subject",
+  "i2v_background"
+ ],
+ "values": {
+  "60": {
+   "i2v_subject": 0.9175239802524447,
+   "i2v_background": 0.9133169076219202
+  },
+  "120": {
+   "i2v_subject": 0.845523839071393,
+   "i2v_background": 0.8248512445390225
+  },
+  "240": {
+   "i2v_subject": 0.8457419576123357,
+   "i2v_background": 0.8201557487994432
+  }
+ },
+ "input_sha256": {
+  "60": "2483c4b7df8351e0d4f19e7882af16bc1882edc83ca854c1d69ca827f0f556fc",
+  "120": "a9b28fe652028fb0d6a3c3d9155a536f0d65c409ee9ef617d7544fdf52eb65fb",
+  "240": "1c02987fc431bb48b660df2aa52bd2cbba0921841b02df4111d42b40ebfaf53d"
+ },
+ "imaging_quality_scale": null,
+ "deviations_from_protocol": [
+  "horizons are PREFIXES (long) or the 60 s window ending at H (i2v) of ONE 240 s rollout, not separate generations; never pool with the historical whole-file records",
+  "VBench-Long temporal_flickering (protocol dimension) is not in this suite: like the earlier SNF v2 harness run_vbench \"long\" it needs separate static-filter / no-filter runs",
+  "VBench-I2V camera_motion (protocol dimension) is not run; one sample per image-prompt (protocol: 5)",
+  "i2v dims at 120/240 s are on the final 961-frame window, not the whole video (official loader holds all frames in memory); the 240 s window ends at the last rendered frame when the render has < 3841 frames",
+  "VBench-Long per-video value = mean of the official per-clip values (fd18b3d reorganize quirk makes the official per-video list per clip; for SC/BC the fused 0.5/0.5 per-clip values); official aggregate kept",
+  "one video per official invocation (the earlier SNF v2 harness batched 8): adds the model-load overhead per horizon",
+  "prompts are read from the staged file names (no --prompt_file); none of these dims uses the prompt text"
+ ],
+ "tool": "snf-bench score_matched_vbench 1.0",
+ "tool_sha256": {
+  "score_matched_vbench.py": "8005fbff27d18fd5991875a117110fbf1e0f3af9e2cb760cceb7d13ec6c1a65f",
+  "score_matched_t2v.py": "fe8fc6c2672f579a6ba094410dc868c8b10d13b100d15e9dc9388134b8704aa7"
+ },
+ "render": {
+  "sha256": "a59df8e7c40d65a324351c738a7bd30ccc17f9887823a9dc12f33523b96f71b3",
+  "frames": 3841,
+  "fps": 16,
+  "width": 832,
+  "height": 480,
+  "category": "oscillatory_water",
+  "seed": 0,
+  "checkpoint_sha256": "8b75a848a525a6ab0b8cefa7f2a3997aefb581eb5824ad60bafb5337e81e521c"
+ },
+ "conditioning_image": {
+  "sha256": "7bbe1d5689749270dab9c5125f6e326589c07446351aa68a742858222849e678",
+  "licence": "Pexels License",
+  "benchmark": "VBench-I2V image suite (Huang et al., VBench++)"
+ },
+ "official": {
+  "repository": "https://github.com/Vchitect/VBench",
+  "revision": "fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490",
+  "entrypoint": "evaluate_i2v.py",
+  "entry_sha256": "7fe327bed1d246c1562013b68e2e1431d43756d7ddc575b9fe447d0f5ab13f61",
+  "args": [
+   "--mode",
+   "custom_input"
+  ],
+  "dimension": [
+   "i2v_subject",
+   "i2v_background"
+  ],
+  "dev_flag": null
+ },
+ "protocol": {
+  "sha256": "22cc8daa89845f54cfe23247d9d175bfc088b1927280629a3cb1c1bd95151a66"
+ },
+ "horizons": {
+  "60": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.9175239802524447,
+    "i2v_background": 0.9133169076219202
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.9175239802524447
+    },
+    "i2v_background": {
+     "official_aggregate": 0.9133169076219202
+    }
+   },
+   "input": {
+    "frames": 961,
+    "sha256": "2483c4b7df8351e0d4f19e7882af16bc1882edc83ca854c1d69ca827f0f556fc",
+    "verified": "cut here by score_matched_t2v.cut_prefix; framemd5 identical to source (60 s window = p060 prefix)",
+    "first": 0,
+    "last": 960
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "120": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.845523839071393,
+    "i2v_background": 0.8248512445390225
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.845523839071393
+    },
+    "i2v_background": {
+     "official_aggregate": 0.8248512445390225
+    }
+   },
+   "input": {
+    "frames": 961,
+    "first": 960,
+    "last": 1920,
+    "sha256": "a9b28fe652028fb0d6a3c3d9155a536f0d65c409ee9ef617d7544fdf52eb65fb",
+    "verified": "cut here (the earlier SNF v2 harness score_horizon.seg_cmd); framemd5 identical to source frames [first,last]"
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "240": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.8457419576123357,
+    "i2v_background": 0.8201557487994432
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.8457419576123357
+    },
+    "i2v_background": {
+     "official_aggregate": 0.8201557487994432
+    }
+   },
+   "input": {
+    "frames": 961,
+    "first": 2880,
+    "last": 3840,
+    "sha256": "1c02987fc431bb48b660df2aa52bd2cbba0921841b02df4111d42b40ebfaf53d",
+    "verified": "cut here (the earlier SNF v2 harness score_horizon.seg_cmd); framemd5 identical to source frames [first,last]"
+   },
+   "unit": {
+    "rc": 0
+   }
+  }
+ }
+}

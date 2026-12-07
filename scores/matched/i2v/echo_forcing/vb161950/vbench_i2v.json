@@ -1,0 +1,167 @@
+{
+ "status": "complete",
+ "track": "i2v",
+ "model": "echo_forcing",
+ "scene": "vb161950",
+ "suite": "i2v",
+ "role": "journal matched-horizon development scores",
+ "role_note": "within-rollout trajectory of one 240 s render; never pool with historical whole-file records",
+ "window_policy": "window ending at H, 60 s",
+ "window_rule": "961 frames [16(H-60), 16H], clamped to end at the last rendered frame",
+ "prompt": "A tall waterfall dropping from a green cliff onto a gravel plain. Recorded by a fixed tripod camera, unmoving. The cliff faces, the grassy slopes and the gravel bank hold their positions. White water plunges from the lip into the pool top to bottom. Bright midday sun.",
+ "prompt_sha256": "fbc6c392c6910d3a0f659fb3aceaf8cdd641c9e0c21407d774468a0137b76356",
+ "dims": [
+  "i2v_subject",
+  "i2v_background"
+ ],
+ "values": {
+  "60": {
+   "i2v_subject": 0.9735296275280416,
+   "i2v_background": 0.9717421804741025
+  },
+  "120": {
+   "i2v_subject": 0.8942169160954654,
+   "i2v_background": 0.8813894092291593
+  },
+  "240": {
+   "i2v_subject": 0.7991081651672722,
+   "i2v_background": 0.7523822312057018
+  }
+ },
+ "input_sha256": {
+  "60": "492649e6bee2519db3c55cc9d6b67f7eb133963a05d14079159d15d5be5ee41e",
+  "120": "8f2900809d7245260fcd47c45857ca147699717f8f631bbc0311431edb2e15f2",
+  "240": "a685a207cf0fbc04f5b947d8200b9e0e95c37d7a06dbfd37ce8d3549c54d3d65"
+ },
+ "imaging_quality_scale": null,
+ "deviations_from_protocol": [
+  "horizons are PREFIXES (long) or the 60 s window ending at H (i2v) of ONE 240 s rollout, not separate generations; never pool with the historical whole-file records",
+  "VBench-Long temporal_flickering (protocol dimension) is not in this suite: like the earlier SNF v2 harness run_vbench \"long\" it needs separate static-filter / no-filter runs",
+  "VBench-I2V camera_motion (protocol dimension) is not run; one sample per image-prompt (protocol: 5)",
+  "i2v dims at 120/240 s are on the final 961-frame window, not the whole video (official loader holds all frames in memory); the 240 s window ends at the last rendered frame when the render has < 3841 frames",
+  "VBench-Long per-video value = mean of the official per-clip values (fd18b3d reorganize quirk makes the official per-video list per clip; for SC/BC the fused 0.5/0.5 per-clip values); official aggregate kept",
+  "one video per official invocation (the earlier SNF v2 harness batched 8): adds the model-load overhead per horizon",
+  "prompts are read from the staged file names (no --prompt_file); none of these dims uses the prompt text"
+ ],
+ "tool": "snf-bench score_matched_vbench 1.0",
+ "tool_sha256": {
+  "score_matched_vbench.py": "8005fbff27d18fd5991875a117110fbf1e0f3af9e2cb760cceb7d13ec6c1a65f",
+  "score_matched_t2v.py": "fe8fc6c2672f579a6ba094410dc868c8b10d13b100d15e9dc9388134b8704aa7"
+ },
+ "render": {
+  "sha256": "59f842a125441e07777faf7c5d678b0f3241dbb5cb562534f42e51aa3685f0ff",
+  "frames": 3841,
+  "fps": 16,
+  "width": 832,
+  "height": 480,
+  "category": "falling_water",
+  "seed": 42,
+  "checkpoint_sha256": "8f899a016dffb9539788fac82c6200e43ef6e23b6e61ec6b885bb507a760ce42"
+ },
+ "conditioning_image": {
+  "sha256": "9a6cda07eee54680edf2513eb453fd004a1d24488858899c76882375039118ae",
+  "licence": "Pexels License",
+  "benchmark": "VBench-I2V image suite (Huang et al., VBench++)"
+ },
+ "official": {
+  "repository": "https://github.com/Vchitect/VBench",
+  "revision": "fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490",
+  "entrypoint": "evaluate_i2v.py",
+  "entry_sha256": "7fe327bed1d246c1562013b68e2e1431d43756d7ddc575b9fe447d0f5ab13f61",
+  "args": [
+   "--mode",
+   "custom_input"
+  ],
+  "dimension": [
+   "i2v_subject",
+   "i2v_background"
+  ],
+  "dev_flag": null
+ },
+ "protocol": {
+  "sha256": "22cc8daa89845f54cfe23247d9d175bfc088b1927280629a3cb1c1bd95151a66"
+ },
+ "horizons": {
+  "60": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.9735296275280416,
+    "i2v_background": 0.9717421804741025
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.9735296275280416
+    },
+    "i2v_background": {
+     "official_aggregate": 0.9717421804741025
+    }
+   },
+   "input": {
+    "frames": 961,
+    "sha256": "492649e6bee2519db3c55cc9d6b67f7eb133963a05d14079159d15d5be5ee41e",
+    "verified": "cut here by score_matched_t2v.cut_prefix; framemd5 identical to source (60 s window = p060 prefix)",
+    "first": 0,
+    "last": 960
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "120": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.8942169160954654,
+    "i2v_background": 0.8813894092291593
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.8942169160954654
+    },
+    "i2v_background": {
+     "official_aggregate": 0.8813894092291593
+    }
+   },
+   "input": {
+    "frames": 961,
+    "first": 960,
+    "last": 1920,
+    "sha256": "8f2900809d7245260fcd47c45857ca147699717f8f631bbc0311431edb2e15f2",
+    "verified": "cut here (the earlier SNF v2 harness score_horizon.seg_cmd); framemd5 identical to source frames [first,last]"
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "240": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.7991081651672722,
+    "i2v_background": 0.7523822312057018
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.7991081651672722
+    },
+    "i2v_background": {
+     "official_aggregate": 0.7523822312057018
+    }
+   },
+   "input": {
+    "frames": 961,
+    "first": 2880,
+    "last": 3840,
+    "sha256": "a685a207cf0fbc04f5b947d8200b9e0e95c37d7a06dbfd37ce8d3549c54d3d65",
+    "verified": "cut here (the earlier SNF v2 harness score_horizon.seg_cmd); framemd5 identical to source frames [first,last]"
+   },
+   "unit": {
+    "rc": 0
+   }
+  }
+ }
+}

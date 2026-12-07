@@ -1,0 +1,363 @@
+{
+ "what": "evaluated systems and their settings; checkpoint files are named as in each project release",
+ "t2v_settings": {
+  "harness": "Steady-Forcing inference.py with configs/steady_forcing_infer.yaml (common long-video wrapper)",
+  "denoising_steps": [
+   1000,
+   750,
+   500,
+   250
+  ],
+  "warp_denoising_step": true,
+  "timestep_shift": 5.0,
+  "frames_per_block": 6,
+  "attention_sink": "3 frames, EMA form",
+  "local_attention_frames": 18,
+  "sampling": "conditional only",
+  "fps": 16,
+  "width": 832,
+  "height": 480,
+  "seed": 0
+ },
+ "vbench": {
+  "repository": "https://github.com/Vchitect/VBench",
+  "revision": "fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490"
+ },
+ "systems": [
+  {
+   "track": "t2v",
+   "system": "causvid",
+   "name": "CausVid",
+   "checkpoint_file": "CausVid/autoregressive_checkpoint/model.pt",
+   "use_ema": false,
+   "checkpoint_sha256": [
+    "8b75a848a525a6ab0b8cefa7f2a3997aefb581eb5824ad60bafb5337e81e521c"
+   ],
+   "frames": [
+    3837
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 9,
+   "note": "a read-only copy of the model code removes a local `import os` that shadowed the module"
+  },
+  {
+   "track": "t2v",
+   "system": "self_forcing",
+   "name": "Self-Forcing",
+   "checkpoint_file": "Self-Forcing/checkpoints/self_forcing_dmd.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [
+    "a0413986d9734e02c09504e1520f5697ba6df731bb2f0f35577485e9cc8f56a3"
+   ],
+   "frames": [
+    3837
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 9
+  },
+  {
+   "track": "t2v",
+   "system": "infinite_forcing",
+   "name": "Infinite-Forcing",
+   "checkpoint_file": "SOTAMak1r/Infinite-Forcing/ema_model.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [
+    "52bf11ea59a566fcbdff523f540ca152b5f0334506ef22a59f2962762e4a52f5"
+   ],
+   "frames": [
+    3837
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 9
+  },
+  {
+   "track": "t2v",
+   "system": "rolling_forcing",
+   "name": "Rolling-Forcing",
+   "checkpoint_file": "RollingForcing/checkpoints/rolling_forcing_dmd.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [
+    "08448992460d85ef1b992dd30585d5724d098d805a48399730c8e717027a6d9d"
+   ],
+   "frames": [
+    3837
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 9
+  },
+  {
+   "track": "t2v",
+   "system": "reward_forcing",
+   "name": "Reward-Forcing",
+   "checkpoint_file": "rewardforcing.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [
+    "88aebf418a04a0eb27c6f5baa996e44e1af0760a5f31f052faa209cf5523c3da"
+   ],
+   "frames": [
+    3837
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 9
+  },
+  {
+   "track": "t2v",
+   "system": "causal_forcing",
+   "name": "Causal-Forcing",
+   "checkpoint_file": "causal-forcing/chunkwise/causal_forcing.pt",
+   "use_ema": false,
+   "checkpoint_sha256": [
+    "cf75ee5cc6f4e2e336c59c973f5544655d8f0aa481761efe6de1b9cb2eb0cd9d"
+   ],
+   "frames": [
+    3837
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 9
+  },
+  {
+   "track": "t2v",
+   "system": "longlive",
+   "name": "LongLive",
+   "checkpoint_file": "longlive_models/models/longlive_base.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [],
+   "frames": [],
+   "seeds": [],
+   "scored_sources": 0,
+   "status": "failed on all 9 seed-0 renders: the runner passed --use_ema for a base checkpoint without generator_ema weights, and the shared wrapper omitted the long-tuning LoRA; no scores"
+  },
+  {
+   "track": "t2v",
+   "system": "steady_forcing",
+   "name": "Steady-Forcing (shares authors)",
+   "checkpoint_file": "Steady-Forcing/steady_forcing_t2v.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [
+    "2caeb6ace590bbfe2e9e027842690441411a3fd299dc38b1011d0705d2b9a908"
+   ],
+   "frames": [
+    3837
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 9
+  },
+  {
+   "track": "i2v",
+   "system": "causvid_i2v",
+   "name": "CausVid",
+   "checkpoint_file": "CausVid/autoregressive_checkpoint/model.pt",
+   "use_ema": false,
+   "checkpoint_sha256": [
+    "8b75a848a525a6ab0b8cefa7f2a3997aefb581eb5824ad60bafb5337e81e521c"
+   ],
+   "frames": [
+    3841
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 12,
+   "settings": {
+    "harness": "adapted image-conditioned long-video runner (Steady-Forcing-derived), not the native release",
+    "denoising_steps": [
+     1000,
+     500
+    ],
+    "first_chunk_steps": [
+     1000,
+     750,
+     500,
+     250
+    ],
+    "timestep_shift": 5.0,
+    "fps": 16,
+    "width": 832,
+    "height": 480,
+    "frames_per_block": 6,
+    "seed": 0
+   }
+  },
+  {
+   "track": "i2v",
+   "system": "self_forcing_i2v",
+   "name": "Self-Forcing",
+   "checkpoint_file": "Self-Forcing/checkpoints/self_forcing_dmd.pt",
+   "use_ema": false,
+   "checkpoint_sha256": [
+    "a0413986d9734e02c09504e1520f5697ba6df731bb2f0f35577485e9cc8f56a3"
+   ],
+   "frames": [
+    3841
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 12,
+   "settings": {
+    "harness": "adapted image-conditioned long-video runner (Steady-Forcing-derived), not the native release",
+    "denoising_steps": [
+     1000,
+     500
+    ],
+    "first_chunk_steps": [
+     1000,
+     750,
+     500,
+     250
+    ],
+    "timestep_shift": 5.0,
+    "fps": 16,
+    "width": 832,
+    "height": 480,
+    "frames_per_block": 6,
+    "seed": 0
+   }
+  },
+  {
+   "track": "i2v",
+   "system": "cfpp_f2s",
+   "name": "Causal-Forcing++",
+   "checkpoint_file": "causal-forcing++/framewise-2step.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [
+    "8f899a016dffb9539788fac82c6200e43ef6e23b6e61ec6b885bb507a760ce42"
+   ],
+   "frames": [
+    3837
+   ],
+   "seeds": [
+    0
+   ],
+   "scored_sources": 12,
+   "settings": {
+    "harness": "adapted image-conditioned long-video runner (Steady-Forcing-derived), not the native release",
+    "denoising_steps": [
+     1000,
+     500
+    ],
+    "first_chunk_steps": [
+     1000,
+     750,
+     500,
+     250
+    ],
+    "timestep_shift": 5.0,
+    "fps": 16,
+    "width": 832,
+    "height": 480,
+    "frames_per_block": 1,
+    "seed": 0
+   }
+  },
+  {
+   "track": "i2v",
+   "system": "echo_forcing",
+   "name": "Echo-Forcing (port)",
+   "checkpoint_file": "causal-forcing++/framewise-2step.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [
+    "8f899a016dffb9539788fac82c6200e43ef6e23b6e61ec6b885bb507a760ce42"
+   ],
+   "frames": [
+    3841
+   ],
+   "seeds": [
+    42
+   ],
+   "scored_sources": 12,
+   "settings": {
+    "harness": "port of Echo-Forcing scene memory into the SceneTether code base; not the native release; no source pinning or forgetting",
+    "denoising_steps": [
+     1000,
+     500
+    ],
+    "first_chunk_steps": [
+     1000,
+     750,
+     500,
+     250
+    ],
+    "frames_per_block": 1,
+    "seed": 42,
+    "fps": 16,
+    "width": 832,
+    "height": 480,
+    "note": "11 of 12 renders used a piecewise final decode on the host CPU (parity-checked on synthetic latents)"
+   }
+  },
+  {
+   "track": "i2v",
+   "system": "scenetether",
+   "name": "SceneTether (shares authors)",
+   "checkpoint_file": "causal-forcing++/framewise-2step.pt",
+   "use_ema": true,
+   "checkpoint_sha256": [
+    "8f899a016dffb9539788fac82c6200e43ef6e23b6e61ec6b885bb507a760ce42"
+   ],
+   "frames": [
+    3841
+   ],
+   "seeds": [
+    42
+   ],
+   "scored_sources": 12,
+   "settings": {
+    "harness": "SceneTether released configuration (native), seed 42 + prompt index",
+    "denoising_steps": [
+     1000,
+     500
+    ],
+    "first_chunk_steps": [
+     1000,
+     750,
+     500,
+     250
+    ],
+    "frames_per_block": 1,
+    "seed": 42,
+    "fps": 16,
+    "width": 832,
+    "height": 480,
+    "reference": "arXiv:2611.28134"
+   }
+  },
+  {
+   "track": "v2a",
+   "system": "mmaudio",
+   "name": "MMAudio-large-44k-v2",
+   "settings": {
+    "mmaudio": {
+     "variant": "large_44k_v2",
+     "steps": 25,
+     "cfg_strength": 4.5,
+     "dtype": "bfloat16",
+     "weights_licence": "CC-BY-NC 4.0",
+     "clip_licence": "apple-amlr (research only)"
+    },
+    "sample_rate": 44100,
+    "window_s": 8,
+    "seeds": "42 + window index",
+    "variants": {
+     "hard": "end to end, hard cuts every 8 s",
+     "xfade": "1 s equal-power crossfade, stride 7 s"
+    },
+    "tracks": "36 (18 T2V + 18 I2V seed-17 rollouts); audio not distributed (weights CC-BY-NC)"
+   }
+  }
+ ]
+}

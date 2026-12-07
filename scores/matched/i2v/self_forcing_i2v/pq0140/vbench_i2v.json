@@ -1,0 +1,167 @@
+{
+ "status": "complete",
+ "track": "i2v",
+ "model": "self_forcing_i2v",
+ "scene": "pq0140",
+ "suite": "i2v",
+ "role": "journal matched-horizon development scores",
+ "role_note": "within-rollout trajectory of one 240 s render; never pool with historical whole-file records",
+ "window_policy": "window ending at H, 60 s",
+ "window_rule": "961 frames [16(H-60), 16H], clamped to end at the last rendered frame",
+ "prompt": "A scrap of smouldering paper on a glass board on a wooden table. Recorded by a fixed tripod camera, unmoving. The glass board, the table top and the back wall hold their positions. Thin grey smoke curls off the paper, rising upward. Bright window sidelight.",
+ "prompt_sha256": "ffb19a98408261f1e5f9501b4bc3bf23bc54cc105de792cd15e2a41265074665",
+ "dims": [
+  "i2v_subject",
+  "i2v_background"
+ ],
+ "values": {
+  "60": {
+   "i2v_subject": 0.9336827804706991,
+   "i2v_background": 0.9334400622360408
+  },
+  "120": {
+   "i2v_subject": 0.7804283286817371,
+   "i2v_background": 0.848838626574725
+  },
+  "240": {
+   "i2v_subject": 0.736750024985522,
+   "i2v_background": 0.7785340752638876
+  }
+ },
+ "input_sha256": {
+  "60": "d6dab5cbbd8091dab05399f186d0c8575aab2c591a1f1eb5b61e8f69ae32616b",
+  "120": "54b6550fbc28ff7535e5e9e1b57fcd60bc6693f178abcde1f17971bf1bf953c7",
+  "240": "e2d002c546e0bcacef6a038b5733a283f28d8e49c6886a5aec3ab45c39be61bc"
+ },
+ "imaging_quality_scale": null,
+ "deviations_from_protocol": [
+  "horizons are PREFIXES (long) or the 60 s window ending at H (i2v) of ONE 240 s rollout, not separate generations; never pool with the historical whole-file records",
+  "VBench-Long temporal_flickering (protocol dimension) is not in this suite: like the earlier SNF v2 harness run_vbench \"long\" it needs separate static-filter / no-filter runs",
+  "VBench-I2V camera_motion (protocol dimension) is not run; one sample per image-prompt (protocol: 5)",
+  "i2v dims at 120/240 s are on the final 961-frame window, not the whole video (official loader holds all frames in memory); the 240 s window ends at the last rendered frame when the render has < 3841 frames",
+  "VBench-Long per-video value = mean of the official per-clip values (fd18b3d reorganize quirk makes the official per-video list per clip; for SC/BC the fused 0.5/0.5 per-clip values); official aggregate kept",
+  "one video per official invocation (the earlier SNF v2 harness batched 8): adds the model-load overhead per horizon",
+  "prompts are read from the staged file names (no --prompt_file); none of these dims uses the prompt text"
+ ],
+ "tool": "snf-bench score_matched_vbench 1.0",
+ "tool_sha256": {
+  "score_matched_vbench.py": "8005fbff27d18fd5991875a117110fbf1e0f3af9e2cb760cceb7d13ec6c1a65f",
+  "score_matched_t2v.py": "fe8fc6c2672f579a6ba094410dc868c8b10d13b100d15e9dc9388134b8704aa7"
+ },
+ "render": {
+  "sha256": "3000c270b29bdff6f3ec6e040fb2fedf225e2a90fe5a090d9103362bd6d01ecd",
+  "frames": 3841,
+  "fps": 16,
+  "width": 832,
+  "height": 480,
+  "category": "buoyant_plume",
+  "seed": 0,
+  "checkpoint_sha256": "a0413986d9734e02c09504e1520f5697ba6df731bb2f0f35577485e9cc8f56a3"
+ },
+ "conditioning_image": {
+  "sha256": "1f12a49d8810963ebc214537b1aaafd800915d5bd1b4dac9d6b3656b264ae9c1",
+  "licence": "CC BY 4.0",
+  "benchmark": "Physics-IQ (Motamed et al., WACV 2026)"
+ },
+ "official": {
+  "repository": "https://github.com/Vchitect/VBench",
+  "revision": "fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490",
+  "entrypoint": "evaluate_i2v.py",
+  "entry_sha256": "7fe327bed1d246c1562013b68e2e1431d43756d7ddc575b9fe447d0f5ab13f61",
+  "args": [
+   "--mode",
+   "custom_input"
+  ],
+  "dimension": [
+   "i2v_subject",
+   "i2v_background"
+  ],
+  "dev_flag": null
+ },
+ "protocol": {
+  "sha256": "22cc8daa89845f54cfe23247d9d175bfc088b1927280629a3cb1c1bd95151a66"
+ },
+ "horizons": {
+  "60": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.9336827804706991,
+    "i2v_background": 0.9334400622360408
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.9336827804706991
+    },
+    "i2v_background": {
+     "official_aggregate": 0.9334400622360408
+    }
+   },
+   "input": {
+    "frames": 961,
+    "sha256": "d6dab5cbbd8091dab05399f186d0c8575aab2c591a1f1eb5b61e8f69ae32616b",
+    "verified": "cut here by score_matched_t2v.cut_prefix; framemd5 identical to source (60 s window = p060 prefix)",
+    "first": 0,
+    "last": 960
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "120": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.7804283286817371,
+    "i2v_background": 0.848838626574725
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.7804283286817371
+    },
+    "i2v_background": {
+     "official_aggregate": 0.848838626574725
+    }
+   },
+   "input": {
+    "frames": 961,
+    "first": 960,
+    "last": 1920,
+    "sha256": "54b6550fbc28ff7535e5e9e1b57fcd60bc6693f178abcde1f17971bf1bf953c7",
+    "verified": "cut here (the earlier SNF v2 harness score_horizon.seg_cmd); framemd5 identical to source frames [first,last]"
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "240": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.736750024985522,
+    "i2v_background": 0.7785340752638876
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.736750024985522
+    },
+    "i2v_background": {
+     "official_aggregate": 0.7785340752638876
+    }
+   },
+   "input": {
+    "frames": 961,
+    "first": 2880,
+    "last": 3840,
+    "sha256": "e2d002c546e0bcacef6a038b5733a283f28d8e49c6886a5aec3ab45c39be61bc",
+    "verified": "cut here (the earlier SNF v2 harness score_horizon.seg_cmd); framemd5 identical to source frames [first,last]"
+   },
+   "unit": {
+    "rc": 0
+   }
+  }
+ }
+}

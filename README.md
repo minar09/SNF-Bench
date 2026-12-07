@@ -1,113 +1,169 @@
-# SNF-Bench
+# SNF-Bench++
 
-<h2 align="center">SNF-Bench: Separating Static Drift from Natural Flow in Long-Horizon Fixed-Camera Video Generation</h2>
+Code and score records for **SNF-Bench++: Evaluating Fixed-Camera Video and Sound Across Sustained Natural
+Motion and Multi-Minute Horizons**.
 
-[![Project Page](https://img.shields.io/badge/Project-Page-blue)](https://minar09.github.io/snfbench/)
-[![Paper](https://img.shields.io/badge/arXiv-2608.28694-B31B1B)](https://arxiv.org/abs/2608.28694)
-[![SNF-Bench Benchmark](https://img.shields.io/badge/Related-SNF--Bench-green)](https://github.com/minar09/SNF-Bench)
+## Versions
 
-<div align="center">
-  <a href="https://stefan-baumann.eu/" target="_blank">Matiur Rahman Minar</a><sup>*,1</sup> ·
-  <a href="https://owinhun.github.io/" target="_blank">Seunghun Oh</a><sup>1</sup> · 
-  <a href="https://github.com/Jugahy" target="_blank">Ganghyeon Jeong</a><sup>1</sup> · 
-  <a href="https://cviplab.sogang.ac.kr/cviplab/1249.html" target="_blank">Unsang Park</a><sup>1</sup>
-</div>
-<p align="center"> 
-  <b><sup>1</sup>CVIP Lab @ Sogang University, Seoul, Korea</b><br/>Arxiv 2026
-</p>
+This is version 2 of SNF-Bench, published at https://github.com/minar09/SNF-Bench. It extends the first
+release to sound, to image-to-video and to multi-minute horizons. The first release, SNF-Bench (arXiv
+2608.28694, project page https://minar09.github.io/snfbench/), is kept unchanged in the `v1/` folder and
+at the git tag `v1`. Everything outside `v1/` belongs to version 2.
 
-![SNF-Bench evaluates long-horizon fixed-camera video generation by separating what should stay fixed from what should keep moving naturally.](assets/fig1_motivation.png)
+## What this is
 
-SNF-Bench, an evaluation framework for long-horizon fixed-camera generation that partitions each scene into static support and dynamic flow and reports static fidelity, flow persistence with absolute magnitude, and drift leakage separately.
+Long video generators are usually judged on short clips. In a fixed-camera nature scene, such as a waterfall,
+a shoreline or a fireplace, two different failures can hide behind good short-clip scores: the background
+slowly slides away (the "fixed" camera drifts), or the water, smoke or fire slowly stops moving. SNF-Bench++
+scores one four-minute rollout at one, two and four minutes and keeps those two questions apart:
 
-## Introduction
+* **Background Drift** asks how far the background has moved from the first frame, read against a band
+  measured between unrelated scenes.
+* **Late Material Motion** and **Motion Kept** ask whether the moving material is still moving, after the
+  camera's own motion is taken out.
+* Five **sound** diagnostics ask whether a long soundtrack drifts, loses its liveliness, replays itself,
+  shows seams where it was generated in chunks, or follows the motion in the picture. None of them needs a
+  reference recording.
 
-This whitelisted package exposes the paper-facing metric definitions,
-automatic partition, controlled synthetic translation check, and paired
-bootstrap analysis without including the internal research repository.
+This repository holds the measures, the scripts that produced every score in the paper, the score records
+themselves, and the scripts that rebuild every table and statistic from those records on a CPU.
 
-## Scope
+## What is here
 
-Paper results use RAFT optical flow and ORB features under `METRIC_SPEC v1.1`.
-The small included fixture stores deterministic analytic adjacent-pair flow
-fields, allowing reviewers to inspect and execute the metric post-processing
-without downloading model weights. It is a smoke test, not a replacement for
-the paper's RAFT measurements and not evidence for model rankings.
+| Folder | Contents |
+|---|---|
+| `snfbench/picture/` | The frozen SNF v1.1 picture scorer, byte-identical to the version that produced the records (`FROZEN.md` lists the hashes), its specification `METRIC_SPEC_v1.1.md`, and the panel and unrelated-scene scorers around it. |
+| `snfbench/sound/` | The five sound measures (`audio_texture_metrics.py`, also byte-identical), the scorers for real recordings, generated soundtracks, sound-motion coupling, av-benchmark and CLAP, and the per-site summary of the real recordings (`summarize_field_audio_band.py`). |
+| `snfbench/vbench/` | The wrapper that ran the official VBench / VBench-Long / VBench-I2V entry points (GPU; VBench is not included). |
+| `controls/` | Matched single-cause controls, the fixed-region control, the seed-pair audit and the real-footage scorer. |
+| `specs/` | The 96 T2V prompts, the 48-scene I2V specification (text, licence status and hashes only), the 12 public I2V sources, the real recordings of the sound development (4 sites) and confirmation (18 sites) sets, the VBench protocol, the settings of every evaluated system, and `fetch_sources.py`. |
+| `scores/` | Compact, path-free score records behind every table, macro and statistic (see `scores/README.md`). |
+| `reproduce/` | CPU scripts that rebuild the paper's tables and macros from `scores/`, the expected outputs, and `check.py`. |
+| `tests/` | A CPU smoke test on synthetic clips and sounds. |
+| `release_check.py`, `SHA256SUMS` | The release's own content check and the checksum of every file. |
 
-Prediction bundles are compressed NumPy files containing:
+## Install
 
-- `frames_rgb`: `uint8 [T,H,W,3]` decoded RGB frames;
-- `flows`: `float32 [T-1,H,W,2]` adjacent-pair optical-flow fields;
-- `sample_fps`: the effective sampled flow rate used by NBF.
+Python 3.10 or newer. Rebuilding the tables needs only the standard library; the tests and the scorers need
+NumPy, SciPy and OpenCV:
 
-## Setup
+    python -m venv .venv && . .venv/bin/activate
+    pip install -r requirements.txt
 
-```bash
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-```
+Scoring a video also needs PyTorch, `easydict`, ffmpeg with libx264, and a VBench checkout for the RAFT
+optical-flow code and checkpoint (see below). Nothing in the quick start uses a GPU.
 
-## Required evaluation command
+## Quick start
 
-```bash
-python generate_perturbations.py
-python evaluate.py \
-  --manifest benchmark_manifest.json \
-  --pred_dir example_predictions
-```
+**Rebuild the tables and check them against the paper** (CPU, a few seconds):
 
-This writes `run_outputs/metric_record.json`.
+    python reproduce/check.py
 
-## One-command smoke test
+This rebuilds every generated table and macro of the paper into a temporary folder and compares each file
+byte for byte with `reproduce/expected/`. `python reproduce/build_access.py --figures DIR` also draws the
+score-only figures.
 
-```bash
-python smoke_test.py
-python check_release.py
-```
+**Run the smoke test** (CPU, about two minutes; `--full` runs every synthetic sound case, about five):
 
-The smoke test reproduces one metric record, creates and evaluates a four-level
-translation response curve, verifies that NBF increases monotonically, and
-runs a paired 10,000-resample percentile bootstrap comparison.
-The release gate then checks the explicit whitelist, text files for identity-
-bearing or internal paths/names, and NumPy fixtures for object arrays.
+    python tests/smoke_test.py
 
-## Inspect the partition
+It scores synthetic clips with a known drift and a known freeze through the frozen picture code (with a
+classical optical flow standing in for RAFT), scores synthetic sounds with known answers, and runs the table
+check. Everything synthetic is made in a temporary folder and deleted.
 
-```bash
-python make_partition.py \
-  --prediction example_predictions/translation_0.00.npz \
-  --out run_outputs/partition.npz
-```
+**Score your own four-minute video:**
 
-The command also writes a color preview to `run_outputs/partition.png`.
+    export SNF_VBENCH_HOME=/path/to/VBench           # provides vbench/third_party/RAFT
+    export VBENCH_CACHE_DIR=~/.cache/vbench           # holds raft_model/models/models/raft-things.pth
+    python -m snfbench.score_video my_rollout.mp4 --out my_rollout.SCORE.json
 
-## Integrity notes
+The video is cut into one-, two- and four-minute prefixes of the same rollout (lossless, checked frame by
+frame) and scored by the frozen scorer. Use a fixed-camera 832x480 rollout for numbers comparable with the
+paper. A GPU is used when one is visible; `--device cpu` works but is slow.
 
-- The recorded T2V harness used one common conditional-only inference path with
-  a four-step denoising schedule whose indices are warped by the released
-  scheduler, six frames per block, and seed 0. Its YAML
-  retained `guidance_scale: 5.0`, but that field was not consumed by the
-  selected few-step pipeline; the release config records this explicitly.
-- DAR is signed in storage and clipped only for the reported `DAR_report`.
-- fBD may abstain (`null`) when too few repeatable static-region features exist.
-- The evaluator does not turn incomplete inputs into successful records.
-- No scalar composite leaderboard is produced.
-- The package contains no internal checkpoints, participant data, or identity-bearing paths.
+**Score a soundtrack:**
+
+    python -m snfbench.score_audio soundtrack.wav --strides 8 --out soundtrack.SOUND.json
+
+`--strides` gives the chunk length of the generator, if known, for the seam measure. Real recordings drift
+too (see `scores/sound/field/`): Sound Drift and the level change vary widely on real sound, so compare
+groups of tracks with them rather than reading one file against a threshold.
+
+### Real recordings for the sound measures
+
+The sound flags were read on real recordings from 22 sites, all from Wikimedia Commons: a development set of
+4 sites (`specs/field_sources.json`) and a confirmation set of 18 further sites that share none of them
+(`specs/field_confirm_sources.json`). A site is one recording location and counts once, however many
+four-minute segments it gives. Keep in mind:
+
+* Nobody has listened to the confirmation recordings to check them for voices, traffic, splices or edits.
+  They were chosen from what their Commons pages say.
+* Five of the 18 come from one broadcast sound-effects archive. Their sites are assumed, not verified, to be
+  distinct, and two of them look like looped archive masters (the two Replay flags).
+* 12 of the 18 are CC BY-SA. Like every recording here, they are listed and scored only, never shipped;
+  `python specs/fetch_sources.py --what confirm` downloads all 18 (about 1.9 GB) and checks their hashes.
+
+The score records are in `scores/sound/field/`, with the per-site summaries `BAND_dev_n4.json` and
+`BAND_confirm_n18.json`.
+
+### Environment variables
+
+Nothing in the code points at a particular machine. Locations come from these variables:
+
+| Variable | Used for | Default |
+|---|---|---|
+| `SNF_DATA_ROOT` | Where scorers read inputs and write outputs | current folder |
+| `SNF_FFMPEG` | ffmpeg (needs libx264 for prefix cuts) | `ffmpeg` on PATH |
+| `SNF_VBENCH_HOME`, `VBENCH_CACHE_DIR` | RAFT source and checkpoint for the picture scorer | unset, `~/.cache/vbench` |
+| `VBENCH_ROOT`, `VBENCH_PY`, `TORCH_HUB`, `VBENCH_ENV_RECORDS` | The VBench wrapper | see `snfbench/vbench/` |
+| `AVBENCH_REPO`, `AVBENCH_WORK`, `FFMPEG6_HOME` | av-benchmark and CLAP scoring | see the scripts |
+| `MMAUDIO_REPO` | Generating soundtracks with MMAudio | see the script |
+| `SNF_SEED17_ROOT` | Seed-17 score tree for the seed-pair audit | `work/seed17` |
+
+The panel scorers (`snfbench/picture/score_matched_t2v.py`, `controls/*.py`) are the scripts that produced
+the records. They expect the rendered videos under `SNF_DATA_ROOT` in the layout their docstrings describe;
+the videos themselves are not part of this release.
+
+## What is not included, and why
+
+* **Videos, images and audio.** Generated rollouts are tens of gigabytes; the release keeps their SHA-256 in
+  every score record instead. Source images and recordings belong to their owners:
+  `python specs/fetch_sources.py` downloads the public ones from their original hosts and checks their hashes.
+  That includes the 22 real recordings behind the sound readouts; the share-alike (CC BY-SA) ones among them
+  are listed and scored only.
+* **46 of the 48 I2V specification images.** They have no verified redistribution licence, so only their
+  text description, crop hash and licence status are given. The scored I2V panel uses the 12 public sources.
+* **Generated soundtracks.** They were made with MMAudio, whose weights are licensed for non-commercial use
+  only; the release keeps the generation settings and the scores, not the audio.
+* **The human rating study.** Individual responses, study items and the study site are kept private, as stated
+  in the paper. Score records of the seed-17 cohort (videos that were also shown in the study) are included
+  because the controls and the seed audit are computed from them; they contain no ratings.
+* **Model checkpoints, VBench, RAFT, av-benchmark, MMAudio.** Third-party code and weights are named and pinned
+  (`specs/entrants.json`, `specs/vbench_protocol.json`) but not vendored.
+* **Figures built from video frames.** They cannot be rebuilt without the videos. The score-only figures can.
+* **Rendering.** Re-rendering the four-minute rollouts needs the third-party generators and their checkpoints;
+  the settings of every run are in `specs/entrants.json`.
+
+## Licences
+
+* Code: MIT (`LICENSE`).
+* The authors' own prompts, specifications and score records: CC BY 4.0 (`DATA_LICENSE.md`).
+* Third-party sources keep their own licences; `DATA_LICENSE.md` lists each one.
 
 ## Citation
 
-If you use this codebase, please cite our paper:
+See `CITATION.cff`, or:
 
-```bibtex
-@article{minar2026snfbench,
-  title         = {SNF-Bench: Separating Static Drift from Natural Flow in Long-Horizon Fixed-Camera Video Generation},
-  author        = {Matiur Rahman Minar and Seunghun Oh and Ganghyeon Jeong and Unsang Park},
-  year          = {2026},
-  eprint        = {2608.28694},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CV},
-  doi           = {10.48550/arXiv.2608.28694},
-  url           = {https://arxiv.org/abs/2608.28694}
-}
-```
+    @article{snfbenchpp,
+      title  = {{SNF-Bench++}: Evaluating Fixed-Camera Video and Sound Across Sustained Natural Motion
+                and Multi-Minute Horizons},
+      author = {Minar, Matiur Rahman and Park, Unsang},
+      note   = {Submitted to IEEE Access},
+      year   = {2026}
+    }
+
+## Checking this copy
+
+    python release_check.py
+
+verifies `SHA256SUMS` and that the release holds no media, no machine paths and nothing from the study.

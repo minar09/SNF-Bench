@@ -1,0 +1,22 @@
+\begin{table}[t]
+\caption{Rank Correlation With VBench on the Same Videos}
+\label{tab:agreement}
+\centering
+\setlength{\tabcolsep}{2pt}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Pair & Expected & One minute & Four minutes \\
+\midrule
+Background motion vs.\ background consistency & $-$ & \ensuremath{-}0.86\,{\scriptsize[\ensuremath{-}0.92,\ensuremath{-}0.74]} & \ensuremath{-}0.88\,{\scriptsize[\ensuremath{-}0.95,\ensuremath{-}0.78]} \\
+Background drift vs.\ background consistency & $-$ & \ensuremath{-}0.68\,{\scriptsize[\ensuremath{-}0.80,\ensuremath{-}0.55]} & \ensuremath{-}0.52\,{\scriptsize[\ensuremath{-}0.67,\ensuremath{-}0.37]} \\
+Background motion vs.\ subject consistency & $-$ & \ensuremath{-}0.87\,{\scriptsize[\ensuremath{-}0.94,\ensuremath{-}0.75]} & \ensuremath{-}0.90\,{\scriptsize[\ensuremath{-}0.94,\ensuremath{-}0.84]} \\
+Late material motion vs.\ dynamic degree & + & 0.65\,{\scriptsize[0.47,0.80]} & 0.68\,{\scriptsize[0.48,0.81]} \\
+Late material motion vs.\ background consistency & ? & \ensuremath{-}0.57\,{\scriptsize[\ensuremath{-}0.72,\ensuremath{-}0.34]} & \ensuremath{-}0.55\,{\scriptsize[\ensuremath{-}0.76,\ensuremath{-}0.27]} \\
+Late material motion vs.\ motion smoothness & ? & \ensuremath{-}0.41\,{\scriptsize[\ensuremath{-}0.63,\ensuremath{-}0.22]} & \ensuremath{-}0.42\,{\scriptsize[\ensuremath{-}0.67,\ensuremath{-}0.16]} \\
+Background motion vs.\ late material motion & ? & 0.70\,{\scriptsize[0.45,0.84]} & 0.69\,{\scriptsize[0.45,0.83]} \\
+\bottomrule
+\end{tabular}}
+\par\vspace{2pt}\begin{minipage}{\columnwidth}\footnotesize\raggedright Spearman $\rho$ over 63 text-to-video outputs with 95\% intervals; all systems of a prompt are resampled together. Expected: the sign if both scores measure the same thing.\end{minipage}
+\end{table}

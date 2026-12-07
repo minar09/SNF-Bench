@@ -1,3 +1,12 @@
-numpy>=1.24
-opencv-python-headless>=4.8
-PyYAML>=6.0
+# CPU requirements: tests, sound scoring and picture known answers.
+# reproduce/check.py itself needs only the Python standard library (3.10+).
+numpy==1.26.4
+scipy==1.15.3
+opencv-python-headless==4.9.0.80
+
+# Optional
+# matplotlib==3.10.9      # reproduce/build_access.py --figures
+# Scoring your own video with the frozen picture scorer (snfbench/score_video.py) also needs:
+# torch==2.0.1            # CPU or CUDA build
+# easydict==1.13          # imported by VBench's RAFT code
+# plus ffmpeg with libx264 and a VBench checkout (RAFT source and raft-things.pth), see README.md

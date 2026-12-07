@@ -1,0 +1,318 @@
+{
+ "status": "complete",
+ "track": "i2v",
+ "model": "echo_forcing",
+ "scene": "pq0065",
+ "suite": "long",
+ "role": "journal matched-horizon development scores",
+ "role_note": "within-rollout trajectory of one 240 s render; never pool with historical whole-file records",
+ "window_policy": "prefix",
+ "window_rule": "first 16*H+1 frames of the rollout; 240 s = the whole file",
+ "prompt": "A drinks dispenser pouring into a glass on a wooden table. Recorded by a fixed tripod camera, unmoving. The dispenser jar, its wicker stand, the glass and the table hold their positions. A thin red stream runs from the tap into the glass top to bottom. Soft indoor daylight.",
+ "prompt_sha256": "adb7d4e171f977d6103e6604f30a01c8b8f33a98dbcb5f52bc7b5d142801b200",
+ "dims": [
+  "subject_consistency",
+  "background_consistency",
+  "motion_smoothness",
+  "dynamic_degree",
+  "aesthetic_quality",
+  "imaging_quality"
+ ],
+ "values": {
+  "60": {
+   "subject_consistency": 0.9932090839620429,
+   "background_consistency": 0.9807690821992965,
+   "motion_smoothness": 0.9967348849944291,
+   "dynamic_degree": 0.0,
+   "aesthetic_quality": 0.7488215488772239,
+   "imaging_quality": 0.7610633977766958
+  },
+  "120": {
+   "subject_consistency": 0.9933716852244218,
+   "background_consistency": 0.980480964006376,
+   "motion_smoothness": 0.9967100822081786,
+   "dynamic_degree": 0.0,
+   "aesthetic_quality": 0.7512070829751062,
+   "imaging_quality": 0.757764871980323
+  },
+  "240": {
+   "subject_consistency": 0.9933368031764479,
+   "background_consistency": 0.9811232388603494,
+   "motion_smoothness": 0.9967054789562866,
+   "dynamic_degree": 0.0,
+   "aesthetic_quality": 0.7507111223275996,
+   "imaging_quality": 0.7535709990745736
+  }
+ },
+ "input_sha256": {
+  "60": "b3fdf8250640331e21363a6f2fc31e32e4f062dec6a0833216b7adc78b2c0ec3",
+  "120": "c4f4aea28a851c8600c2b01d70da08351227b17408d0df5c1156adf94340d8cb",
+  "240": "e081548832de0adbe55b8d2e1934ba94d2b1f3f0a4877fef9d22214ab980d92b"
+ },
+ "imaging_quality_scale": "imaging_quality: official per-clip MUSIQ values are on 0-100 and the official aggregate divides by 100; every value here is on 0-1",
+ "deviations_from_protocol": [
+  "horizons are PREFIXES (long) or the 60 s window ending at H (i2v) of ONE 240 s rollout, not separate generations; never pool with the historical whole-file records",
+  "VBench-Long temporal_flickering (protocol dimension) is not in this suite: like the earlier SNF v2 harness run_vbench \"long\" it needs separate static-filter / no-filter runs",
+  "VBench-I2V camera_motion (protocol dimension) is not run; one sample per image-prompt (protocol: 5)",
+  "i2v dims at 120/240 s are on the final 961-frame window, not the whole video (official loader holds all frames in memory); the 240 s window ends at the last rendered frame when the render has < 3841 frames",
+  "VBench-Long per-video value = mean of the official per-clip values (fd18b3d reorganize quirk makes the official per-video list per clip; for SC/BC the fused 0.5/0.5 per-clip values); official aggregate kept",
+  "one video per official invocation (the earlier SNF v2 harness batched 8): adds the model-load overhead per horizon",
+  "prompts are read from the staged file names (no --prompt_file); none of these dims uses the prompt text"
+ ],
+ "tool": "snf-bench score_matched_vbench 1.0",
+ "tool_sha256": {
+  "score_matched_vbench.py": "5300b6ec6f21ff4d97639c3a3a160b2c94508d05b8ca23f098622bed0016d869",
+  "score_matched_t2v.py": "fe8fc6c2672f579a6ba094410dc868c8b10d13b100d15e9dc9388134b8704aa7"
+ },
+ "render": {
+  "sha256": "e081548832de0adbe55b8d2e1934ba94d2b1f3f0a4877fef9d22214ab980d92b",
+  "frames": 3841,
+  "fps": 16,
+  "width": 832,
+  "height": 480,
+  "category": "falling_water",
+  "seed": 42,
+  "checkpoint_sha256": "8f899a016dffb9539788fac82c6200e43ef6e23b6e61ec6b885bb507a760ce42"
+ },
+ "conditioning_image": {
+  "sha256": "0316226e20cb89f8731b23ed8d74f19bee12aaba3f57e67d24ef36b620e2b52a",
+  "licence": "CC BY 4.0",
+  "benchmark": "Physics-IQ (Motamed et al., WACV 2026)"
+ },
+ "official": {
+  "repository": "https://github.com/Vchitect/VBench",
+  "revision": "fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490",
+  "entrypoint": "vbench2_beta_long/eval_long.py",
+  "entry_sha256": "a4804167eab96e0911cf1fbdc54fb9e850e91195edae5dacf256b8b2fcb4869e",
+  "args": [
+   "--mode",
+   "long_custom_input",
+   "--dev_flag",
+   "--clip_length_config",
+   "--sb_clip2clip_feat_extractor",
+   "dinov2",
+   "--bg_clip2clip_feat_extractor",
+   "dreamsim"
+  ],
+  "dimension": [
+   "subject_consistency",
+   "background_consistency",
+   "motion_smoothness",
+   "dynamic_degree",
+   "aesthetic_quality",
+   "imaging_quality"
+  ],
+  "dev_flag": {
+   "weights": {
+    "w_inclip_sb": 0.5,
+    "w_clip2clip_sb": 0.5,
+    "w_inclip_bg": 0.5,
+    "w_clip2clip_bg": 0.5
+   },
+   "slow_fast_params_sha256": "f23ca51d0b19028a7b6ab87f88d90cde77591f67664cfa7bb53d77b158e39d3c"
+  }
+ },
+ "protocol": {
+  "sha256": "22cc8daa89845f54cfe23247d9d175bfc088b1927280629a3cb1c1bd95151a66"
+ },
+ "horizons": {
+  "60": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "subject_consistency": 0.9932090839620429,
+    "background_consistency": 0.9807690821992965,
+    "motion_smoothness": 0.9967348849944291,
+    "dynamic_degree": 0.0,
+    "aesthetic_quality": 0.7488215488772239,
+    "imaging_quality": 0.7610633977766958
+   },
+   "official": {
+    "subject_consistency": {
+     "official_aggregate": 0.9932090839620429,
+     "n_clips": 31,
+     "n_clips_official_plan": 31,
+     "inclip_mean": 0.9960849285745969,
+     "clip2clip": 0.9293501098950704,
+     "mapped_clip2clip": 0.9903332393494888
+    },
+    "background_consistency": {
+     "official_aggregate": 0.9807690821992965,
+     "n_clips": 31,
+     "n_clips_official_plan": 31,
+     "inclip_mean": 0.9811048874869925,
+     "clip2clip": 0.9719064235687256,
+     "mapped_clip2clip": 0.9804332769115999
+    },
+    "motion_smoothness": {
+     "official_aggregate": 0.9967348849944291,
+     "n_clips": 31,
+     "n_clips_official_plan": 31
+    },
+    "dynamic_degree": {
+     "official_aggregate": 0.0,
+     "n_clips": 31,
+     "n_clips_official_plan": 31
+    },
+    "aesthetic_quality": {
+     "official_aggregate": 0.7488215488772239,
+     "n_clips": 31,
+     "n_clips_official_plan": 31
+    },
+    "imaging_quality": {
+     "official_aggregate": 0.7610633977766961,
+     "n_clips": 31,
+     "n_clips_official_plan": 31
+    }
+   },
+   "input": {
+    "frames": 961,
+    "sha256": "b3fdf8250640331e21363a6f2fc31e32e4f062dec6a0833216b7adc78b2c0ec3",
+    "verified": "existing prefix; framemd5 re-verified identical to source",
+    "first": 0,
+    "last": 960
+   },
+   "split_clips": {
+    "rule": "official split_video_into_clips(duration=2); clips re-encoded by torchvision.io.write_video",
+    "n_clips": 31,
+    "matches_plan": true
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "120": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 120.0,
+   "values": {
+    "subject_consistency": 0.9933716852244218,
+    "background_consistency": 0.980480964006376,
+    "motion_smoothness": 0.9967100822081786,
+    "dynamic_degree": 0.0,
+    "aesthetic_quality": 0.7512070829751062,
+    "imaging_quality": 0.757764871980323
+   },
+   "official": {
+    "subject_consistency": {
+     "official_aggregate": 0.9933716852244218,
+     "n_clips": 61,
+     "n_clips_official_plan": 61,
+     "inclip_mean": 0.9962728713032809,
+     "clip2clip": 0.9312361006935438,
+     "mapped_clip2clip": 0.9904704991455622
+    },
+    "background_consistency": {
+     "official_aggregate": 0.980480964006376,
+     "n_clips": 61,
+     "n_clips_official_plan": 61,
+     "inclip_mean": 0.9807180548899392,
+     "clip2clip": 0.9708371659119924,
+     "mapped_clip2clip": 0.980243873122813
+    },
+    "motion_smoothness": {
+     "official_aggregate": 0.9967100822081786,
+     "n_clips": 61,
+     "n_clips_official_plan": 61
+    },
+    "dynamic_degree": {
+     "official_aggregate": 0.0,
+     "n_clips": 61,
+     "n_clips_official_plan": 61
+    },
+    "aesthetic_quality": {
+     "official_aggregate": 0.7512070829751062,
+     "n_clips": 61,
+     "n_clips_official_plan": 61
+    },
+    "imaging_quality": {
+     "official_aggregate": 0.7577648719803232,
+     "n_clips": 61,
+     "n_clips_official_plan": 61
+    }
+   },
+   "input": {
+    "frames": 1921,
+    "sha256": "c4f4aea28a851c8600c2b01d70da08351227b17408d0df5c1156adf94340d8cb",
+    "verified": "existing prefix; framemd5 re-verified identical to source",
+    "first": 0,
+    "last": 1920
+   },
+   "split_clips": {
+    "rule": "official split_video_into_clips(duration=2); clips re-encoded by torchvision.io.write_video",
+    "n_clips": 61,
+    "matches_plan": true
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "240": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 240.0,
+   "values": {
+    "subject_consistency": 0.9933368031764479,
+    "background_consistency": 0.9811232388603494,
+    "motion_smoothness": 0.9967054789562866,
+    "dynamic_degree": 0.0,
+    "aesthetic_quality": 0.7507111223275996,
+    "imaging_quality": 0.7535709990745736
+   },
+   "official": {
+    "subject_consistency": {
+     "official_aggregate": 0.9933368031764479,
+     "n_clips": 121,
+     "n_clips_official_plan": 121,
+     "inclip_mean": 0.9963623708770993,
+     "clip2clip": 0.9289763659238816,
+     "mapped_clip2clip": 0.9903112354757971
+    },
+    "background_consistency": {
+     "official_aggregate": 0.9811232388603494,
+     "n_clips": 121,
+     "n_clips_official_plan": 121,
+     "inclip_mean": 0.982170119218208,
+     "clip2clip": 0.9698719571034113,
+     "mapped_clip2clip": 0.9800763585024912
+    },
+    "motion_smoothness": {
+     "official_aggregate": 0.9967054789562866,
+     "n_clips": 121,
+     "n_clips_official_plan": 121
+    },
+    "dynamic_degree": {
+     "official_aggregate": 0.0,
+     "n_clips": 121,
+     "n_clips_official_plan": 121
+    },
+    "aesthetic_quality": {
+     "official_aggregate": 0.7507111223275996,
+     "n_clips": 121,
+     "n_clips_official_plan": 121
+    },
+    "imaging_quality": {
+     "official_aggregate": 0.7535709990745734,
+     "n_clips": 121,
+     "n_clips_official_plan": 121
+    }
+   },
+   "input": {
+    "frames": 3841,
+    "first": 0,
+    "last": 3840,
+    "sha256": "e081548832de0adbe55b8d2e1934ba94d2b1f3f0a4877fef9d22214ab980d92b",
+    "verified": "original render file"
+   },
+   "split_clips": {
+    "rule": "official split_video_into_clips(duration=2); clips re-encoded by torchvision.io.write_video",
+    "n_clips": 121,
+    "matches_plan": true
+   },
+   "unit": {
+    "rc": 0
+   }
+  }
+ }
+}

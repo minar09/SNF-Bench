@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\caption{Text-to-Video Results at Four Minutes, With Intervals}
+\label{tab:t2v240}
+\centering
+\setlength{\tabcolsep}{2.6pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+& \multicolumn{5}{c}{SNF v1.1} & \multicolumn{5}{c}{VBench-Long dimensions~\cite{huang2024vbench++}} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+System & \shortstack{Background\\drift\,\down} & \shortstack{Background\\motion$^\ast$\,\down} & \shortstack{Early material\\motion} & \shortstack{Late material\\motion} & \shortstack{Motion\\kept} & \shortstack{Subject\\consistency} & \shortstack{Background\\consistency} & \shortstack{Motion\\smoothness} & \shortstack{Dynamic\\degree} & \shortstack{Imaging\\quality} \\
+\midrule
+CausVid & 8.19\,{\scriptsize[4.63,11.48]} & 4.3\,{\scriptsize[2.6,5.8]} & 2.26\,{\scriptsize[0.74,3.54]} & 1.27\,{\scriptsize[0.41,2.01]} & 0.78\,{\scriptsize[0.61,0.95]} & 0.989\,{\scriptsize[0.987,0.992]} & 0.975\,{\scriptsize[0.973,0.977]} & 0.9935\,{\scriptsize[0.9925,0.9945]} & 0.10\,{\scriptsize[0.01,0.17]} & 0.626\,{\scriptsize[0.562,0.697]} \\
+Self-Forcing & 22.96\,{\scriptsize[20.41,25.56]} & 10.0\,{\scriptsize[6.1,13.7]} & 1.62\,{\scriptsize[0.98,2.21]} & 2.53\,{\scriptsize[0.66,4.15]} & 0.98\,{\scriptsize[0.62,1.30]} & 0.976\,{\scriptsize[0.972,0.979]} & 0.963\,{\scriptsize[0.961,0.966]} & 0.9922\,{\scriptsize[0.9910,0.9933]} & 0.19\,{\scriptsize[0.06,0.30]} & 0.636\,{\scriptsize[0.605,0.666]} \\
+Infinite-Forcing & 17.43\,{\scriptsize[14.43,20.54]} & 3.9\,{\scriptsize[2.6,5.0]} & 0.73\,{\scriptsize[0.49,0.99]} & 0.37\,{\scriptsize[0.22,0.51]} & 0.64\,{\scriptsize[0.43,0.82]} & 0.987\,{\scriptsize[0.984,0.990]} & 0.971\,{\scriptsize[0.970,0.973]} & 0.9927\,{\scriptsize[0.9913,0.9942]} & 0.02\,{\scriptsize[0.00,0.03]} & 0.582\,{\scriptsize[0.531,0.631]} \\
+Rolling-Forcing & 18.92\,{\scriptsize[16.16,21.66]} & 23.4\,{\scriptsize[16.6,30.6]} & 2.26\,{\scriptsize[1.22,3.19]} & 2.04\,{\scriptsize[0.99,2.99]} & 0.98\,{\scriptsize[0.60,1.34]} & 0.975\,{\scriptsize[0.971,0.980]} & 0.960\,{\scriptsize[0.956,0.964]} & 0.9888\,{\scriptsize[0.9867,0.9911]} & 0.37\,{\scriptsize[0.23,0.52]} & 0.600\,{\scriptsize[0.560,0.642]} \\
+Reward-Forcing & 22.22\,{\scriptsize[19.30,25.15]} & 13.6\,{\scriptsize[8.7,18.0]} & 0.83\,{\scriptsize[0.55,1.11]} & 1.25\,{\scriptsize[0.47,1.88]} & 1.17\,{\scriptsize[0.84,1.51]} & 0.974\,{\scriptsize[0.973,0.976]} & 0.963\,{\scriptsize[0.962,0.964]} & 0.9905\,{\scriptsize[0.9886,0.9927]} & 0.22\,{\scriptsize[0.08,0.34]} & 0.610\,{\scriptsize[0.569,0.655]} \\
+Causal-Forcing & 20.93\,{\scriptsize[18.74,22.91]} & 112.8\,{\scriptsize[81.7,141.4]} & 3.57\,{\scriptsize[2.24,4.72]} & 4.60\,{\scriptsize[2.02,6.71]} & 1.17\,{\scriptsize[0.89,1.45]} & 0.955\,{\scriptsize[0.951,0.959]} & 0.951\,{\scriptsize[0.947,0.955]} & 0.9709\,{\scriptsize[0.9647,0.9771]} & 0.88\,{\scriptsize[0.83,0.95]} & 0.674\,{\scriptsize[0.632,0.722]} \\
+Steady-Forcing$^\dagger$ & 14.51\,{\scriptsize[11.38,17.94]} & 2.2\,{\scriptsize[1.2,3.0]} & 0.57\,{\scriptsize[0.23,0.90]} & 0.63\,{\scriptsize[0.18,1.03]} & 0.96\,{\scriptsize[0.80,1.13]} & 0.989\,{\scriptsize[0.987,0.990]} & 0.976\,{\scriptsize[0.974,0.978]} & 0.9945\,{\scriptsize[0.9936,0.9953]} & 0.00\,{\scriptsize[0.00,0.00]} & 0.726\,{\scriptsize[0.701,0.754]} \\
+\bottomrule
+\end{tabular}}
+\par\vspace{2pt}\begin{minipage}{\textwidth}\footnotesize\raggedright Mean over 9 prompts, one per kind of motion, with 95\% intervals from resampling prompts. Background drift is in \% of the frame diagonal and background motion ($^\ast$secondary diagnostic, Appendix~\ref{app:bgmotion}) in $10^{-3}$ frame widths per second; \down\ marks the direction of less background change. Material motion and Motion Kept have no better direction and are not ranked. A superscript counts eligible videos where drift abstains. All systems use the common rollout of Section~\ref{sec:entrants}. $^\dagger$Shares authors with this paper.\end{minipage}
+\end{table*}

@@ -1,0 +1,167 @@
+{
+ "status": "complete",
+ "track": "i2v",
+ "model": "scenetether",
+ "scene": "vb10462563",
+ "suite": "i2v",
+ "role": "journal matched-horizon development scores",
+ "role_note": "within-rollout trajectory of one 240 s render; never pool with historical whole-file records",
+ "window_policy": "window ending at H, 60 s",
+ "window_rule": "961 frames [16(H-60), 16H], clamped to end at the last rendered frame",
+ "prompt": "A blackened kettle hanging over a small campfire. Recorded by a fixed tripod camera, unmoving. The kettle, its hook stick, the logs and the stony ground hold their positions. Small flames lick around the burning log, rising upward. Low warm sunlight.",
+ "prompt_sha256": "fb8653b93fdb22dbf2aeab8b82de481e7164189ce022a86a1fb13a6281c953f9",
+ "dims": [
+  "i2v_subject",
+  "i2v_background"
+ ],
+ "values": {
+  "60": {
+   "i2v_subject": 0.9514387180656194,
+   "i2v_background": 0.9538015864789486
+  },
+  "120": {
+   "i2v_subject": 0.9193486306816341,
+   "i2v_background": 0.9348982500843703
+  },
+  "240": {
+   "i2v_subject": 0.9260104017704724,
+   "i2v_background": 0.9368844148516654
+  }
+ },
+ "input_sha256": {
+  "60": "be3f388cd038f3c327ad5fcdf25baa0f896e6c6a89c1a56fce892fcec5b8198a",
+  "120": "c581787418a6497b0994597efc908c524f1ee7f7e6a072a22e6296876f554b1a",
+  "240": "6600a58781a8533430425a8df883ba0b7fcda6ff14b9fdaabe5bc82e0efa550a"
+ },
+ "imaging_quality_scale": null,
+ "deviations_from_protocol": [
+  "horizons are PREFIXES (long) or the 60 s window ending at H (i2v) of ONE 240 s rollout, not separate generations; never pool with the historical whole-file records",
+  "VBench-Long temporal_flickering (protocol dimension) is not in this suite: like the earlier SNF v2 harness run_vbench \"long\" it needs separate static-filter / no-filter runs",
+  "VBench-I2V camera_motion (protocol dimension) is not run; one sample per image-prompt (protocol: 5)",
+  "i2v dims at 120/240 s are on the final 961-frame window, not the whole video (official loader holds all frames in memory); the 240 s window ends at the last rendered frame when the render has < 3841 frames",
+  "VBench-Long per-video value = mean of the official per-clip values (fd18b3d reorganize quirk makes the official per-video list per clip; for SC/BC the fused 0.5/0.5 per-clip values); official aggregate kept",
+  "one video per official invocation (the earlier SNF v2 harness batched 8): adds the model-load overhead per horizon",
+  "prompts are read from the staged file names (no --prompt_file); none of these dims uses the prompt text"
+ ],
+ "tool": "snf-bench score_matched_vbench 1.0",
+ "tool_sha256": {
+  "score_matched_vbench.py": "8005fbff27d18fd5991875a117110fbf1e0f3af9e2cb760cceb7d13ec6c1a65f",
+  "score_matched_t2v.py": "fe8fc6c2672f579a6ba094410dc868c8b10d13b100d15e9dc9388134b8704aa7"
+ },
+ "render": {
+  "sha256": "6f82d19065fe499317445039b9218819ea07d8f0fb96d197463e9a959b72ed4a",
+  "frames": 3841,
+  "fps": 16,
+  "width": 832,
+  "height": 480,
+  "category": "combustion",
+  "seed": 42,
+  "checkpoint_sha256": "8f899a016dffb9539788fac82c6200e43ef6e23b6e61ec6b885bb507a760ce42"
+ },
+ "conditioning_image": {
+  "sha256": "add637a65bf7f6c37822c5812f89a63ac619ecf9cb892d988ee7f7a0d47bbfc1",
+  "licence": "Pexels License",
+  "benchmark": "VBench-I2V image suite (Huang et al., VBench++)"
+ },
+ "official": {
+  "repository": "https://github.com/Vchitect/VBench",
+  "revision": "fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490",
+  "entrypoint": "evaluate_i2v.py",
+  "entry_sha256": "7fe327bed1d246c1562013b68e2e1431d43756d7ddc575b9fe447d0f5ab13f61",
+  "args": [
+   "--mode",
+   "custom_input"
+  ],
+  "dimension": [
+   "i2v_subject",
+   "i2v_background"
+  ],
+  "dev_flag": null
+ },
+ "protocol": {
+  "sha256": "22cc8daa89845f54cfe23247d9d175bfc088b1927280629a3cb1c1bd95151a66"
+ },
+ "horizons": {
+  "60": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.9514387180656194,
+    "i2v_background": 0.9538015864789486
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.9514387180656194
+    },
+    "i2v_background": {
+     "official_aggregate": 0.9538015864789486
+    }
+   },
+   "input": {
+    "frames": 961,
+    "sha256": "be3f388cd038f3c327ad5fcdf25baa0f896e6c6a89c1a56fce892fcec5b8198a",
+    "verified": "cut here by score_matched_t2v.cut_prefix; framemd5 identical to source (60 s window = p060 prefix)",
+    "first": 0,
+    "last": 960
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "120": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.9193486306816341,
+    "i2v_background": 0.9348982500843703
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.9193486306816341
+    },
+    "i2v_background": {
+     "official_aggregate": 0.9348982500843703
+    }
+   },
+   "input": {
+    "frames": 961,
+    "first": 960,
+    "last": 1920,
+    "sha256": "c581787418a6497b0994597efc908c524f1ee7f7e6a072a22e6296876f554b1a",
+    "verified": "cut here (the earlier SNF v2 harness score_horizon.seg_cmd); framemd5 identical to source frames [first,last]"
+   },
+   "unit": {
+    "rc": 0
+   }
+  },
+  "240": {
+   "status": "complete",
+   "reason": "",
+   "video_s": 60.0,
+   "values": {
+    "i2v_subject": 0.9260104017704724,
+    "i2v_background": 0.9368844148516654
+   },
+   "official": {
+    "i2v_subject": {
+     "official_aggregate": 0.9260104017704724
+    },
+    "i2v_background": {
+     "official_aggregate": 0.9368844148516654
+    }
+   },
+   "input": {
+    "frames": 961,
+    "first": 2880,
+    "last": 3840,
+    "sha256": "6600a58781a8533430425a8df883ba0b7fcda6ff14b9fdaabe5bc82e0efa550a",
+    "verified": "cut here (the earlier SNF v2 harness score_horizon.seg_cmd); framemd5 identical to source frames [first,last]"
+   },
+   "unit": {
+    "rc": 0
+   }
+  }
+ }
+}
