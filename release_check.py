@@ -78,6 +78,8 @@ def files():
         rel = p.relative_to(ROOT)
         if rel.parts[0] == '.git':
             continue
+        if rel.parts[0] == 'v1' and (ROOT / 'v1').is_dir():
+            continue   # the earlier SNF-Bench release, published separately and kept unchanged (tag v1)
         yield p, rel
 
 
