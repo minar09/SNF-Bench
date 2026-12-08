@@ -964,6 +964,7 @@ V2A & MMAudio-large-44k-v2~\cite{cheng2025mmaudio} & 44.1\,kHz & 239.75\,s & 36 
     build_sound_calibration()
     build_settings_cost()
     build_picture_robustness()
+    build_same_clip_baselines()
 
 
 REVIEW4_SOUND = os.path.join(SCORES, 'review4', 'sound')
@@ -1057,6 +1058,52 @@ def build_picture_robustness():
             cells.append(f"{fmt_num(c['median'], 2)} {{\\tiny[{fmt_num(c['ci95'][0], 2)}, {fmt_num(c['ci95'][1], 2)}]}} ({c['n_up']}/{c['n']})")
         rows.append(f"{lbl} & {cells[0]} & \\multicolumn{{2}}{{c}}{{{cells[1]}}} \\\\")
     write_text(os.path.join(OUT_GEN, 'tab_drift_abstain_rows.tex'), '\n'.join(rows) + '\n')
+
+
+def build_same_clip_baselines():
+    """Simple baselines on the same clips (peer suggestion, 2026-12-08). Input: same_clip_baselines/SUMMARY.json
+    (scripts/review4_same_clip_baselines.py): paired counts against each control's own unedited copy, held opening
+    frame against cut-free real footage, and Spearman rho with Background Drift over the seed-17 T2V rollouts."""
+    s = load(os.path.join(REVIEW4_PICTURE, 'same_clip_baselines', 'SUMMARY.json'))
+    c, hv, ro = s['controls'], s['held_vs_real'], s['rollouts']
+    # drift-type columns count clips that rise; motion-type columns count clips that fall
+    cols = (('fBD', 'up'), ('vbench_bg_drop', 'up'), ('clip_first', 'up'), ('ds_first', 'up'),
+            ('dino_bg_first', 'up'), ('MCFF_late', 'down'), ('DD_raw_late', 'down'))
+    edits = (('translate', 'Camera translation'), ('matfreeze', 'Material freeze'), ('lighting', 'Lighting change'),
+             ('sham_warp', 'Sham warp (shift and undo)'))
+    rows = []
+    for e, lbl in edits:
+        for trk in ('t2v', 'i2v'):
+            cells = []
+            for k, d in cols:
+                v = c.get(f'{trk}/{e}/{k}')
+                cells.append(f"{v[d]}" if v else '--')
+            rows.append(f"{lbl if trk == 't2v' else ''} & {trk.upper()} & " + ' & '.join(cells) + ' \\\\')
+    rows.append('\\midrule')
+    cells = []
+    for k, _ in cols:
+        v = hv.get(f'{k}@60')
+        cells.append(f"{v['held_inside_real_range']}/{v['held_n']}" if v and k != 'fBD' else '--')
+    rows.append('\\multicolumn{2}{@{}l}{Held frame inside real range} & ' + ' & '.join(cells) + ' \\\\')
+    cells = []
+    for k, _ in cols:
+        v = ro.get(f't2v/{k}')
+        cells.append(fmt_num(v['spearman_with_fBD_240'], 2) if v and v['spearman_with_fBD_240'] is not None else '--')
+    rows.append('\\multicolumn{2}{@{}l}{$\\rho$ with Bg.\\ Drift, rollouts} & ' + ' & '.join(cells) + ' \\\\')
+    write_text(os.path.join(OUT_GEN, 'tab_baselines_rows.tex'), '\n'.join(rows) + '\n')
+    m = []
+    for trk in ('t2v', 'i2v'):
+        T = 'Ttv' if trk == 't2v' else 'Itv'
+        tr, sh = c[f'{trk}/translate/MCFF_late'], c[f'{trk}/sham_warp/MCFF_late']
+        m += [(f'BlShamMat{T}Down', sh['down']), (f'BlShamMat{T}N', sh['n']),
+              (f'BlShamMat{T}Share', f"{round(100 * sh['median_diff'] / tr['median_diff']):d}")]
+    m += [('BlHeldRealN', hv['ds_first@60']['real_n']), ('BlHeldN', hv['ds_first@60']['held_n']),
+          ('BlRolloutN', ro['t2v/ds_first']['n']),
+          ('BlRhoLo', fmt_num(min(ro[f't2v/{k}']['spearman_with_fBD_240'] for k in ('clip_first', 'ds_first', 'dino_bg_first')), 2)),
+          ('BlRhoHi', fmt_num(max(ro[f't2v/{k}']['spearman_with_fBD_240'] for k in ('clip_first', 'ds_first', 'dino_bg_first')), 2)),
+          ('BlRhoVbl', fmt_num(ro['t2v/vbench_bg_drop']['spearman_with_fBD_240'], 2))]
+    macros = [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m]
+    write_text(os.path.join(OUT_GEN, 'baselines_macros.tex'), '\n'.join(macros) + '\n')
 
 
 def build_settings_cost():
