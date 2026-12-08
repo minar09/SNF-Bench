@@ -602,9 +602,10 @@ def build_tables_and_macros():
         ('lighting', r'Lighting ($0.75\times$)'),
     ]
     ctl_lines = []
+    bm_ctl_lines = []   # Background Motion (secondary) control rows, shown in the appendix table
     for trk, trk_lbl, cdict in (('t2v', 'T2V (18 parents)', ctl_t2v['cells']),
                                 ('i2v', 'I2V (18 parents)', ctl_i2v['cells'])):
-        ctl_lines.append(f"\\multicolumn{{8}}{{@{{}}l}}{{\\emph{{{trk_lbl}}}}} \\\\")
+        ctl_lines.append(f"\\multicolumn{{7}}{{@{{}}l}}{{\\emph{{{trk_lbl}}}}} \\\\")
         for ek, elbl in edits_meta:
             def cell_str(mk, d=2, show_dir='up'):
                 c = cdict[f'{ek}/{mk}']
@@ -613,8 +614,8 @@ def build_tables_and_macros():
                 cnt = c['n_up'] if show_dir == 'up' else c['n_down']
                 arrow = r'$\uparrow$' if show_dir == 'up' else r'$\downarrow$'
                 if ek == 'lighting' or (ek == 'matfreeze' and mk == 'fBD') or (ek == 'translate' and mk in ('MCFF_late', 'FP')):
-                    return f"{fmt_num(med, d, True)}\\,{{\\scriptsize[{fmt_num(lo, d, True)},\\,{fmt_num(hi, d, True)}]}}"
-                return f"{fmt_num(med, d, True)}\\,{{\\scriptsize[{fmt_num(lo, d, True)},\\,{fmt_num(hi, d, True)}]}} ({cnt}/18{arrow})"
+                    return f"\\begin{{tabular}}[t]{{@{{}}c@{{}}}}{fmt_num(med, d, True)}\\\\{{\\tiny[{fmt_num(lo, d, True)},\\,{fmt_num(hi, d, True)}]}}\\end{{tabular}}"
+                return f"\\begin{{tabular}}[t]{{@{{}}c@{{}}}}{fmt_num(med, d, True)} ({cnt}/18{arrow})\\\\{{\\tiny[{fmt_num(lo, d, True)},\\,{fmt_num(hi, d, True)}]}}\\end{{tabular}}"
 
             # Choose direction displayed for counts cleanly
             dir_fbd = 'up'
@@ -624,10 +625,10 @@ def build_tables_and_macros():
             dir_vbg = 'up' if ek == 'matfreeze' else 'down'
             dir_vsm = 'up' if ek == 'matfreeze' else 'down'
             dir_vdyn = 'down'
+            bm_ctl_lines.append(f"{trk.upper()}, {elbl[0].lower() + elbl[1:]} & {cell_str('BFR', 3, dir_bfr)} \\\\")
             ctl_lines.append(
                 f"{elbl} & "
                 f"{cell_str('fBD', 2, dir_fbd)} & "
-                f"{cell_str('BFR', 3, dir_bfr)} & "
                 f"{cell_str('MCFF_late', 2, dir_mcff)} & "
                 f"{cell_str('FP', 2, dir_fp)} & "
                 f"{cell_str('background_consistency', 4, dir_vbg)} & "
@@ -637,6 +638,7 @@ def build_tables_and_macros():
         if trk == 't2v':
             ctl_lines.append(r'\midrule')
     write_text(os.path.join(OUT_GEN, 'tab_matched_controls_rows.tex'), '\n'.join(ctl_lines) + '\n')
+    write_text(os.path.join(OUT_GEN, 'tab_bgmotion_controls_rows.tex'), '\n'.join(bm_ctl_lines) + '\n')
 
     # 5. Table: Robustness audits (Fixed-region + adjacent minute + seed 0 vs 17 + real footage floor)
     # 5a. Adjacent-minute drift table
@@ -959,6 +961,179 @@ V2A & MMAudio-large-44k-v2~\cite{cheng2025mmaudio} & 44.1\,kHz & 239.75\,s & 36 
         build_fig_i2v_echo(i2v_stats)                      # appendix: with the memory-policy panel
         build_fig_i2v_echo(i2v_stats, memory_panel=False)  # main text: the three standard rollouts only
         build_fig_matched_controls(ctl_t2v['cells'], ctl_i2v['cells'])
+    build_sound_calibration()
+    build_settings_cost()
+    build_picture_robustness()
+
+
+REVIEW4_SOUND = os.path.join(SCORES, 'review4', 'sound')
+
+
+REVIEW4_PICTURE = os.path.join(SCORES, 'review4', 'picture')
+
+
+def build_picture_robustness():
+    """Frozen-output reference rows and Background Drift abstention (external reviews, 2026-12-07). Inputs:
+    FROZEN_FLAG.json (scripts/review4_frozen_flag.py), static_collapse/VBENCH.json
+    (scripts/review4_static_collapse.py) and drift_abstention/SUMMARY.json (scripts/review4_drift_abstention.py)."""
+    ff = load(os.path.join(REVIEW4_PICTURE, 'FROZEN_FLAG.json'))
+    tb = ff['table']
+
+    def cell(grp, hz, key, d=2):
+        v = tb.get(f'{grp}/{hz}s/{key}')
+        if not v:
+            return '--'
+        return f"{fmt_num(v['median'], d)} {{\\tiny[{fmt_num(v['min'], d)}, {fmt_num(v['max'], d)}]}}"
+
+    def n(grp, hz):
+        v = tb.get(f'{grp}/{hz}s/MCFF_late')
+        return str(v['n']) if v else '--'
+    groups = (
+        ('Opening frame held, T2V', 'frozen_auto/t2v'),
+        ('Opening frame held, I2V', 'frozen_auto/i2v'),
+        ('Material frozen at 30\\,s, T2V', 'matfreeze/t2v'),
+        ('Material frozen at 30\\,s, I2V', 'matfreeze/i2v'),
+        ('Unedited generated, T2V', 'generated_control_passthrough/t2v'),
+        ('Unedited generated, I2V', 'generated_control_passthrough/i2v'),
+        ('T2V panel, seed 0', 'generated_seed0_panel/t2v'),
+        ('Real footage, cut-free', 'real/real'),
+    )
+    rows = []
+    for lbl, g in groups:
+        rows.append(f"{lbl} & {n(g, 60)} & {cell(g, 60, 'MCFF_late')} & {cell(g, 60, 'FP')} & "
+                    f"{n(g, 240)} & {cell(g, 240, 'MCFF_late')} & {cell(g, 240, 'FP')} \\\\")
+    write_text(os.path.join(OUT_GEN, 'tab_frozen_ref_rows.tex'), '\n'.join(rows) + '\n')
+    fl = ff['flags']
+    vb = load(os.path.join(REVIEW4_PICTURE, 'static_collapse', 'VBENCH.json'))['rows']
+    vl = [r['vbench']['long']['values'] for r in vb if r['vbench']['long'].get('status') == 'complete']
+    da = load(os.path.join(REVIEW4_PICTURE, 'drift_abstention', 'SUMMARY.json'))['summary']
+    fb, ef = da['fallback'], da['effects']
+    real = [v for k, v in fb.items() if k.startswith('real/')]
+    m = [
+        ('FrzN', sum(tb[f'frozen_auto/{t}/60s/MCFF_late']['n'] for t in ('t2v', 'i2v'))),
+        ('FrzFlagTau', fmt_num(fl['60s']['tau'], 2)),
+        ('FrzFlagFrozen', f"{fl['60s']['frozen_frame0_auto']['flagged']}"),
+        ('FrzFlagFrozenN', f"{fl['60s']['frozen_frame0_auto']['n']}"),
+        ('FrzFlagReal', f"{fl['60s']['real_cut_free']['flagged']}"),
+        ('FrzFlagRealN', f"{fl['60s']['real_cut_free']['n']}"),
+        ('FrzVbN', len(vl)),
+        ('FrzVbBgMin', fmt_num(min(v['background_consistency'] for v in vl), 3)),
+        ('FrzVbDynMax', fmt_num(max(v['dynamic_degree'] for v in vl), 1)),
+        ('DrFbRealFrames', sum(v['fallback_frames'] for v in real)),
+        ('DrRepro', '10^{%d}' % math.ceil(math.log10(da['reproduction']['max_abs_diff_vs_stored']))),
+    ]
+    for trk in ('t2v', 'i2v'):
+        for var, tag in (('abstain_frame', 'Frame'), ('abstain_clip', 'Clip')):
+            c = ef[f'{trk}/translate/{var}']
+            m += [(f'DrTr{trk.capitalize()}{tag}Up', c['n_up']), (f'DrTr{trk.capitalize()}{tag}N', c['n'])]
+    lab ={'real': 'Real footage (13 segments)', 'control/t2v': 'Matched controls, T2V', 'control/i2v': 'Matched controls, I2V',
+           'cohort/t2v/60s': 'T2V seed-17 rollouts, 60\\,s', 'cohort/t2v/240s': 'T2V seed-17 rollouts, 240\\,s'}
+    agg = {}
+    for k, v in fb.items():
+        key = 'real' if k.startswith('real/') else ('/'.join(k.split('/')[:2]) if k.startswith('control/') else k)
+        if key not in lab:
+            continue
+        a = agg.setdefault(key, dict(clips=0, any=0, fr=0, late=0, inl=[]))
+        a['clips'] += v['clips']; a['any'] += v['clips_with_any_fallback']
+        a['fr'] += v['fallback_frames']; a['late'] += v['late_frames']; a['inl'].append(v['median_inliers'])
+    rows = []
+    for key in lab:
+        a = agg[key]
+        a['pct'], a['minl'] = 100 * a['fr'] / a['late'], statistics.median(a['inl'])
+        rows.append(f"{lab[key]} & {a['any']}/{a['clips']} & {a['pct']:.1f} & {a['minl']:.0f} \\\\")
+    write_text(os.path.join(OUT_GEN, 'tab_drift_fallback_rows.tex'), '\n'.join(rows) + '\n')
+    g = [agg[k] for k in lab if k != 'real']   # text macros use the same aggregates as the table rows
+    m += [('DrFbRealInl', f"{agg['real']['minl']:.0f}"),
+          ('DrFbGenLo', f"{min(a['pct'] for a in g):.0f}"), ('DrFbGenHi', f"{max(a['pct'] for a in g):.0f}"),
+          ('DrFbGenInlLo', f"{min(a['minl'] for a in g):.0f}"), ('DrFbGenInlHi', f"{max(a['minl'] for a in g):.0f}")]
+    macros = [f"\\newcommand{{\\{k.replace('T2v', 'Ttv').replace('I2v', 'Itv')}}}{{{v}}}" for k, v in m]
+    write_text(os.path.join(OUT_GEN, 'robustness_macros.tex'), '\n'.join(macros) + '\n')
+    rows = []
+    for var, lbl in (('v11', 'Frozen v1.1 (fallback)'), ('abstain_frame', 'Skip such frames'),
+                     ('abstain_clip', 'Drop such clips')):
+        cells = []
+        for trk in ('t2v', 'i2v'):
+            c = ef[f'{trk}/translate/{var}']
+            cells.append(f"{fmt_num(c['median'], 2)} {{\\tiny[{fmt_num(c['ci95'][0], 2)}, {fmt_num(c['ci95'][1], 2)}]}} ({c['n_up']}/{c['n']})")
+        rows.append(f"{lbl} & {cells[0]} & \\multicolumn{{2}}{{c}}{{{cells[1]}}} \\\\")
+    write_text(os.path.join(OUT_GEN, 'tab_drift_abstain_rows.tex'), '\n'.join(rows) + '\n')
+
+
+def build_settings_cost():
+    """Main-text settings and cost table (external reviews, 2026-12-07). Input: COMPUTE.json
+    (scripts/review4_compute_profile.py), which reads every value from existing run and score records."""
+    c = load(os.path.join(REVIEW4_PICTURE, 'COMPUTE.json'))
+    cfg, rw, sc = c['configs'], c['render_wall_clock_s'], c['scoring']
+
+    def steps(k):
+        x = cfg[k]
+        n = x['nfe_per_block']
+        f = x.get('first_chunk_steps')
+        return f"{n} ({len(f)} first)" if f else str(n)
+
+    def mins(keys):
+        v = [rw[k]['median'] for k in keys]
+        return f"{statistics.median(v) / 60:.0f}"
+    groups = (
+        ('T2V, 7 systems', '69410d1b5f37', '3,837', '0', mins(['t2v/causvid/seed17', 't2v/self_forcing/seed17', 't2v/steady_forcing/seed17'])),
+        ('I2V CausVid, Self-Forcing', '9ef976300dd2', '3,841', '0', mins(['i2v/causvid_i2v/seed17', 'i2v/self_forcing_i2v/seed17'])),
+        ('I2V Causal-Forcing++', 'caef58f0aedb', '3,837', '0', mins(['i2v/cfpp_f2s/seed17'])),
+    )
+    rows = []
+    for lbl, k, fr, seed, m in groups:
+        x = cfg[k]
+        rows.append(f"{lbl} & {fr} & {x['frames_per_block']} & {steps(k)} & {x['sink_frames']} / {x['local_attention_frames']} & {seed} & {m} \\\\")
+    write_text(os.path.join(OUT_GEN, 'tab_settings_rows.tex'), '\n'.join(rows) + '\n')
+    macros = [
+        f"\\newcommand{{\\CostSnfMin}}{{{sc['snf_v11_per_rollout_all_three_prefixes_s']['median'] / 60:.0f}}}",
+        f"\\newcommand{{\\CostVblMin}}{{{sc['vbench_long_per_rollout_s']['median'] / 60:.0f}}}",
+        f"\\newcommand{{\\CostVblGiB}}{{{sc['vbench_long_gpu_peak_mib']['median'] / 1024:.1f}}}",
+        f"\\newcommand{{\\CostEchoMin}}{{{rw['i2v/echo_forcing/seed42']['median'] / 60:.0f}}}",
+    ]
+    write_text(os.path.join(OUT_GEN, 'settings_macros.tex'), '\n'.join(macros) + '\n')
+
+
+def build_sound_calibration():
+    """Seams without a known stride and real-recording reference bands (external reviews, 2026-12-07).
+    Inputs: SEAM_SWEEP.json (scripts/review4_seam_stride_sweep.py) and REFERENCE_BANDS.json
+    (scripts/review4_sound_reference_bands.py). Both at the 240 s horizon."""
+    sw = load(os.path.join(REVIEW4_SOUND, 'SEAM_SWEEP.json'))['summary']
+    rb = load(os.path.join(REVIEW4_SOUND, 'REFERENCE_BANDS.json'))
+    r, g = sw['real'], sw['generated']
+    rows = []
+    for key, lbl in (('dev', 'Real, development'), ('confirm', 'Real, confirmation')):
+        c = r[key]
+        rows.append(f"{lbl} & {c['sites']} sites & {c['naive_max_over_sweep_z_ge_3']['sites']} & "
+                    f"{c['corrected_p_le_0_05']['sites']} & {c['corrected_p_le_0_01']['sites']} \\\\")
+    for key, lbl in (('hard', 'MMAudio, 8\\,s hard cuts'), ('xfade', 'MMAudio, 1\\,s crossfades')):
+        c = g[key]
+        rows.append(f"{lbl} & {c['soundtracks']} tracks & -- & {c['corrected_p_le_0_05']} & {c['corrected_p_le_0_01']} \\\\")
+    write_text(os.path.join(OUT_GEN, 'tab_seam_sweep_rows.tex'), '\n'.join(rows) + '\n')
+    hard8 = g['hard']['argmax_stride_counts'].get('8.0', 0)
+    band = rb['bands']['240']
+    loso = rb['real_leave_one_site_out']['240']
+    ka = [x for x in rb['known_answer_240']]
+    defects = ('muffle_drift', 'fade_out', 'hiss_collapse')
+    clean = ('healthy', 'gain_step')
+    gen = [x for x in rb['generated'] if x['horizon_s'] == 240]
+    meas = (('drift_z', 'Sound Drift $z$', 2, lambda x, b: x > b['p95']),
+            ('liveliness_kept', 'Liveliness Kept', 2, lambda x, b: x < b['p5']),
+            ('abs_level_change_db', '$|$Level change$|$ (dB)', 1, lambda x, b: x > b['p95']))
+    rows = []
+    for k, lbl, d, outside in meas:
+        b = band[k]['site_balanced']
+        nd = sum(k in x['outside'] for x in ka if x['case'].split('/')[1] in defects)
+        td = sum(1 for x in ka if x['case'].split('/')[1] in defects)
+        nc = sum(k in x['outside'] for x in ka if x['case'].split('/')[1] in clean)
+        tc = sum(1 for x in ka if x['case'].split('/')[1] in clean)
+        gh = [x for x in gen if x['variant'] == 'hard' and x.get(k) is not None]
+        gx = [x for x in gen if x['variant'] == 'xfade' and x.get(k) is not None]
+        oh = sum(outside(x[k], b) for x in gh)
+        ox = sum(outside(x[k], b) for x in gx)
+        rows.append(f"{lbl} & {fmt_num(b['p5'], d)} / {fmt_num(b['p50'], d)} / {fmt_num(b['p95'], d)} & "
+                    f"{loso[k]['site_median_outside_loso_band']}/{loso[k]['sites']} & {nd}/{td} & {nc}/{tc} & {oh}/{len(gh)}, {ox}/{len(gx)} \\\\")
+    write_text(os.path.join(OUT_GEN, 'tab_sound_band_rows.tex'), '\n'.join(rows) + '\n')
+    return dict(hard8=hard8)
 
 
 def build_fig_i2v_echo(i2v_stats, memory_panel=True):
