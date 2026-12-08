@@ -7,7 +7,7 @@
 [![SNF-Bench Benchmark](https://img.shields.io/badge/Related-SNF--Bench-green)](https://github.com/minar09/SNF-Bench)
 
 <div align="center">
-  <a href="https://stefan-baumann.eu/" target="_blank">Matiur Rahman Minar</a><sup>*,1</sup> ·
+  <a href="https://github.com/minar09" target="_blank">Matiur Rahman Minar</a><sup>*,1</sup> ·
   <a href="https://owinhun.github.io/" target="_blank">Seunghun Oh</a><sup>1</sup> · 
   <a href="https://github.com/Jugahy" target="_blank">Ganghyeon Jeong</a><sup>1</sup> · 
   <a href="https://cviplab.sogang.ac.kr/cviplab/1249.html" target="_blank">Unsang Park</a><sup>1</sup>

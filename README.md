@@ -1,14 +1,18 @@
-# SNF-Bench++
+# SNF-Bench and SNF-Bench++
 
-Code and score records for **SNF-Bench++: Evaluating Fixed-Camera Video and Sound Across Sustained Natural
-Motion and Multi-Minute Horizons**.
+Evaluation of long fixed-camera nature video (and, in version 2, its sound): what should stay still, and what
+should keep moving.
 
-## Versions
+## The two papers in this repository
 
-This is version 2 of SNF-Bench, published at https://github.com/minar09/SNF-Bench. It extends the first
-release to sound, to image-to-video and to multi-minute horizons. The first release, SNF-Bench (arXiv
-2608.28694, project page https://minar09.github.io/snfbench/), is kept unchanged in the `v1/` folder and
-at the git tag `v1`. Everything outside `v1/` belongs to version 2.
+| Version | Paper | Where | Status |
+|---|---|---|---|
+| **v2 (this folder)** | **SNF-Bench++: Evaluating Fixed-Camera Video and Sound Across Sustained Natural Motion and Multi-Minute Horizons** (Minar and Park) | everything outside `v1/`; git tag `v2` | submitted to IEEE Access |
+| v1 | **SNF-Bench: Separating Static Drift from Natural Flow in Long-Horizon Fixed-Camera Video Generation** (Minar, Oh, Jeong and Park) | [`v1/`](v1/), git tag `v1` | [arXiv 2608.28694](https://arxiv.org/abs/2608.28694), [project page](https://minar09.github.io/snfbench/) |
+
+Version 1 is kept exactly as it was released; see [`v1/README.md`](v1/README.md) for its own instructions.
+Version 2 extends it to multi-minute horizons (one, two and four minutes of the same rollout), to
+image-to-video, and to sound. The rest of this page describes version 2.
 
 ## What this is
 
@@ -19,11 +23,12 @@ scores one four-minute rollout at one, two and four minutes and keeps those two 
 
 * **Background Drift** asks how far the background has moved from the first frame, read against a band
   measured between unrelated scenes.
-* **Late Material Motion** and **Motion Kept** ask whether the moving material is still moving, after the
-  camera's own motion is taken out.
-* Five **sound** diagnostics ask whether a long soundtrack drifts, loses its liveliness, replays itself,
-  shows seams where it was generated in chunks, or follows the motion in the picture. None of them needs a
-  reference recording.
+* **Late Material Motion** asks whether the moving material is still moving at the end, after the camera's
+  own motion is taken out. It is read beside reference rows for frozen output and for calm real footage.
+  **Motion Kept** (late against early motion) is kept as a secondary diagnostic.
+* Long-horizon **sound** diagnostics ask whether a soundtrack drifts, loses its liveliness, replays itself or
+  shows seams where it was generated in chunks. None of them needs a reference recording. A fifth one,
+  sound-motion coupling, is exploratory.
 
 This repository holds the measures, the scripts that produced every score in the paper, the score records
 themselves, and the scripts that rebuild every table and statistic from those records on a CPU.
@@ -152,7 +157,7 @@ the videos themselves are not part of this release.
 
 ## Citation
 
-See `CITATION.cff`, or:
+If you use version 2, please cite SNF-Bench++ (also in `CITATION.cff`):
 
     @article{snfbenchpp,
       title  = {{SNF-Bench++}: Evaluating Fixed-Camera Video and Sound Across Sustained Natural Motion
@@ -160,6 +165,20 @@ See `CITATION.cff`, or:
       author = {Minar, Matiur Rahman and Park, Unsang},
       note   = {Submitted to IEEE Access},
       year   = {2026}
+    }
+
+If you use version 1 (`v1/`), please cite SNF-Bench:
+
+    @article{minar2026snfbench,
+      title         = {{SNF-Bench}: Separating Static Drift from Natural Flow in Long-Horizon Fixed-Camera
+                       Video Generation},
+      author        = {Minar, Matiur Rahman and Oh, Seunghun and Jeong, Ganghyeon and Park, Unsang},
+      year          = {2026},
+      eprint        = {2608.28694},
+      archivePrefix = {arXiv},
+      primaryClass  = {cs.CV},
+      doi           = {10.48550/arXiv.2608.28694},
+      url           = {https://arxiv.org/abs/2608.28694}
     }
 
 ## Checking this copy
