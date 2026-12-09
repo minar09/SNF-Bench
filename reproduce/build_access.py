@@ -1061,50 +1061,63 @@ def build_picture_robustness():
 
 
 def build_same_clip_baselines():
-    """Simple baselines on the same clips (peer suggestion, 2026-12-08). Input: same_clip_baselines/SUMMARY.json
-    (scripts/review4_same_clip_baselines.py): paired counts against each control's own unedited copy, held opening
-    frame against cut-free real footage, and Spearman rho with Background Drift over the seed-17 T2V rollouts."""
-    s = load(os.path.join(REVIEW4_PICTURE, 'same_clip_baselines', 'SUMMARY.json'))
+    """Simple baselines on the same clips (peer suggestions, 2026-12-08 and 12-09). Inputs: same_clip_baselines/
+    SUMMARY.json and SPECIFIC.json (scripts/review4_same_clip_baselines.py): counts against each control's own unedited
+    copy, translation against the sham warp on the same parent, held opening frame against cut-free real footage, and
+    Spearman rho with Background Drift over the seed-17 T2V rollouts."""
+    d = os.path.join(REVIEW4_PICTURE, 'same_clip_baselines')
+    s, sp = load(os.path.join(d, 'SUMMARY.json')), load(os.path.join(d, 'SPECIFIC.json'))
     c, hv, ro = s['controls'], s['held_vs_real'], s['rollouts']
-    # drift-type columns count clips that rise; motion-type columns count clips that fall
-    cols = (('fBD', 'up'), ('vbench_bg_drop', 'up'), ('clip_first', 'up'), ('ds_first', 'up'),
-            ('dino_bg_first', 'up'), ('MCFF_late', 'down'), ('DD_raw_late', 'down'))
-    edits = (('translate', 'Camera translation'), ('matfreeze', 'Material freeze'), ('lighting', 'Lighting change'),
-             ('sham_warp', 'Sham warp (shift and undo)'))
+    tv, mr, fz, hv2, ro2 = sp['translate_vs_sham'], sp['material_residual'], sp['freeze'], sp['held_vs_real'], sp['rollouts']
+
+    def held(m):
+        v = hv2.get(f'{m}@60') or hv.get(f'{m}@60')
+        return f"{v['held_inside_real_range']}/{v['held_n']}" if v else '--'
+
+    def rho(m):
+        v = ro2.get(f't2v/{m}') or ro.get(f't2v/{m}')
+        return fmt_num(v['spearman_with_fBD_240'], 2) if v and v.get('spearman_with_fBD_240') is not None else '--'
+    bg_rows = (('Background Drift (ours)', 'fBD'), ('VBench-Long bg.\\ inconsistency', 'vbench_bg_drop'),
+               ('CLIP, whole frame', 'clip_first'), ('DreamSim, whole frame', 'ds_first'),
+               ('DINO, whole-frame token', 'dino_cls_first'), ('DINO patches, whole frame', 'dino_all_first'),
+               ('DINO patches, background only', 'dino_bg_first'))
     rows = []
-    for e, lbl in edits:
+    for lbl, m in bg_rows:
+        cells = []
         for trk in ('t2v', 'i2v'):
-            cells = []
-            for k, d in cols:
-                v = c.get(f'{trk}/{e}/{k}')
-                cells.append(f"{v[d]}" if v else '--')
-            rows.append(f"{lbl if trk == 't2v' else ''} & {trk.upper()} & " + ' & '.join(cells) + ' \\\\')
-    rows.append('\\midrule')
-    cells = []
-    for k, _ in cols:
-        v = hv.get(f'{k}@60')
-        cells.append(f"{v['held_inside_real_range']}/{v['held_n']}" if v and k != 'fBD' else '--')
-    rows.append('\\multicolumn{2}{@{}l}{Held frame inside real range} & ' + ' & '.join(cells) + ' \\\\')
-    cells = []
-    for k, _ in cols:
-        v = ro.get(f't2v/{k}')
-        cells.append(fmt_num(v['spearman_with_fBD_240'], 2) if v and v['spearman_with_fBD_240'] is not None else '--')
-    rows.append('\\multicolumn{2}{@{}l}{$\\rho$ with Bg.\\ Drift, rollouts} & ' + ' & '.join(cells) + ' \\\\')
-    write_text(os.path.join(OUT_GEN, 'tab_baselines_rows.tex'), '\n'.join(rows) + '\n')
+            v = tv.get(f'{trk}/{m}')
+            cells.append(str(v['translate_up']) if v else str(c[f'{trk}/translate/{m}']['up']))
+        for trk in ('t2v', 'i2v'):
+            v = tv.get(f'{trk}/{m}')
+            cells.append(str(v['translate_gt_sham']) if v else '--')
+        for trk in ('t2v', 'i2v'):
+            v = fz.get(f'{trk}/{m}')
+            cells.append(str(v['down']) if v else str(c[f'{trk}/matfreeze/{m}']['down']))
+        for trk in ('t2v', 'i2v'):
+            v = tv.get(f'{trk}/{m}')
+            cells.append(str(v['lighting_up']) if v else str(c[f'{trk}/lighting/{m}']['up']))
+        cells += [held(m) if m != 'fBD' else '--', rho(m) if m != 'fBD' else '--']
+        rows.append(f"{lbl} & " + ' & '.join(cells) + ' \\\\')
+    write_text(os.path.join(OUT_GEN, 'tab_baselines_bg_rows.tex'), '\n'.join(rows) + '\n')
+    rows = []
+    for lbl, m in (('Late Material Motion (ours)', 'MCFF_late'), ('Material flow, uncompensated', 'DD_raw_late')):
+        cells = [str(mr[f'{trk}/{m}']['translate_down']) for trk in ('t2v', 'i2v')]
+        cells += [str(mr[f'{trk}/{m}']['residual_below_zero']) for trk in ('t2v', 'i2v')]
+        cells += [str(c[f'{trk}/matfreeze/{m}']['down']) for trk in ('t2v', 'i2v')]
+        cells += [str(mr[f'{trk}/{m}']['lighting_down']) for trk in ('t2v', 'i2v')]
+        cells += [held(m), '--']
+        rows.append(f"{lbl} & " + ' & '.join(cells) + ' \\\\')
+    write_text(os.path.join(OUT_GEN, 'tab_baselines_mat_rows.tex'), '\n'.join(rows) + '\n')
     m = []
     for trk in ('t2v', 'i2v'):
         T = 'Ttv' if trk == 't2v' else 'Itv'
-        tr, sh = c[f'{trk}/translate/MCFF_late'], c[f'{trk}/sham_warp/MCFF_late']
-        m += [(f'BlShamMat{T}Down', sh['down']), (f'BlShamMat{T}N', sh['n']),
-              (f'BlShamMat{T}Share', f"{round(100 * sh['median_diff'] / tr['median_diff']):d}")]
+        r = mr[f'{trk}/MCFF_late']
+        m += [(f'BlRes{T}Below', r['residual_below_zero']), (f'BlRes{T}N', r['n']),
+              (f'BlRes{T}Share', f"{round(100 * r['sham_share_of_translate_dip']):d}")]
     m += [('BlHeldRealN', hv['ds_first@60']['real_n']), ('BlHeldN', hv['ds_first@60']['held_n']),
-          ('BlRolloutN', ro['t2v/ds_first']['n']),
-          ('BlRhoLo', fmt_num(min(ro[f't2v/{k}']['spearman_with_fBD_240'] for k in ('clip_first', 'ds_first', 'dino_bg_first')), 2)),
-          ('BlRhoHi', fmt_num(max(ro[f't2v/{k}']['spearman_with_fBD_240'] for k in ('clip_first', 'ds_first', 'dino_bg_first')), 2)),
-          ('BlRhoVbl', fmt_num(ro['t2v/vbench_bg_drop']['spearman_with_fBD_240'], 2))]
+          ('BlRolloutN', ro['t2v/ds_first']['n'])]
     macros = [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m]
     write_text(os.path.join(OUT_GEN, 'baselines_macros.tex'), '\n'.join(macros) + '\n')
-
 
 def build_settings_cost():
     """Main-text settings and cost table (external reviews, 2026-12-07). Input: COMPUTE.json
